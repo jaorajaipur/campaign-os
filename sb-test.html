@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Supabase Connection Test</title>
+<style>
+body{font-family:monospace;background:#0a0a0f;color:#f0eff8;padding:30px;max-width:700px;margin:0 auto}
+h2{color:#a89dff;margin-bottom:20px}
+.row{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+label{font-size:11px;color:#5e5c78;text-transform:uppercase;letter-spacing:.1em}
+input{background:#111118;border:1px solid #3a3a50;border-radius:8px;color:#f0eff8;font-size:13px;padding:9px 12px;outline:none;width:100%;font-family:monospace}
+input:focus{border-color:#7c6af7}
+.btn{background:#7c6af7;color:#fff;border:none;border-radius:8px;padding:11px 24px;font-size:13px;font-weight:600;cursor:pointer;margin-top:4px}
+.btn:hover{opacity:.85}
+.log{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+.line{padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.6}
+.ok{background:rgba(61,219,160,.1);border:1px solid rgba(61,219,160,.25);color:#3ddba0}
+.fail{background:rgba(245,101,101,.1);border:1px solid rgba(245,101,101,.25);color:#f56565}
+.info{background:rgba(124,106,247,.1);border:1px solid rgba(124,106,247,.25);color:#a89dff}
+.warn{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.25);color:#f5a623}
+</style>
+</head>
+<body>
+<h2>Supabase Connection Tester</h2>
+<div class="row">
+  <label>Supabase Project URL</label>
+  <input id="url" placeholder="https://xxxx.supabase.co" />
+</div>
+<div class="row">
+  <label>Anon or Service Key</label>
+  <input id="key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." />
+</div>
+<button class="btn" onclick="runTests()">Run Connection Tests</button>
+<div class="log" id="log"></div>
+
+<script>
+function log(msg, type){
+  const d=document.getElementById('log');
+  const el=document.createElement('div');
+  el.className='line '+type;
+  el.textContent=msg;
+  d.appendChild(el);
+}
+function clear(){document.getElementById('log').innerHTML=''}
+
+async function runTests(){
+  clear();
+  const url=document.getElementById('url').value.trim().replace(/\/$/,'');
+  const key=document.getElementById('key').value.trim();
+
+  if(!url||!key){log('Enter both URL and key first','warn');return}
+  if(!url.startsWith('https://')){log('FAIL: URL must start with https://','fail');return}
+  if(!url.includes('.supabase.co')){log('WARN: URL does not look like a Supabase URL','warn')}
+
+  log('Testing: '+url,'info');
+
+  // Test 1: basic fetch to REST API
+  log('Test 1: Checking REST API reachability...','info');
+  try{
+    const resp=await fetch(url+'/rest/v1/', {
+      headers:{'apikey':key,'Authorization':'Bearer '+key}
+    });
+    log('Test 1 PASS: REST API reachable - HTTP '+resp.status,'ok');
+  }catch(e){
+    log('Test 1 FAIL: Cannot reach REST API - '+e.message,'fail');
+    log('Possible causes: wrong URL, network blocked, or Supabase project is paused','warn');
+    return;
+  }
+
+  // Test 2: query contacts table
+  log('Test 2: Querying contacts table...','info');
+  try{
+    const resp=await fetch(url+'/rest/v1/contacts?select=id&limit=1',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key,'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}
+    });
+    if(resp.status===200||resp.status===206){
+      const cr=resp.headers.get('Content-Range');
+      const count=cr?cr.split('/')[1]:'unknown';
+      log('Test 2 PASS: contacts table found - '+count+' total rows','ok');
+    } else if(resp.status===401){
+      log('Test 2 FAIL: 401 Unauthorized - key is wrong or expired','fail');
+    } else if(resp.status===404){
+      log('Test 2 FAIL: 404 - contacts table does not exist. Run the schema SQL first','fail');
+    } else {
+      const t=await resp.text();
+      log('Test 2 FAIL: HTTP '+resp.status+' - '+t.slice(0,200),'fail');
+    }
+  }catch(e){
+    log('Test 2 FAIL: '+e.message,'fail');
+  }
+
+  // Test 3: query companies table
+  log('Test 3: Querying companies table...','info');
+  try{
+    const resp=await fetch(url+'/rest/v1/companies?select=id&limit=1',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key}
+    });
+    if(resp.ok){log('Test 3 PASS: companies table found','ok')}
+    else{log('Test 3 FAIL: HTTP '+resp.status+' - companies table may be missing','fail')}
+  }catch(e){log('Test 3 FAIL: '+e.message,'fail')}
+
+  // Test 4: check RLS
+  log('Test 4: Checking Row Level Security permissions...','info');
+  try{
+    const resp=await fetch(url+'/rest/v1/contacts?select=id&limit=3',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key}
+    });
+    const data=await resp.json();
+    if(Array.isArray(data)&&data.length===0){
+      log('Test 4 WARN: Query succeeded but returned 0 rows. Either table is empty or RLS is blocking reads. Try the service_role key instead of anon key.','warn');
+    } else if(Array.isArray(data)){
+      log('Test 4 PASS: Can read data - '+data.length+' rows returned','ok');
+    } else if(data.code==='42501'){
+      log('Test 4 FAIL: RLS blocking access. Use service_role key, not anon key','fail');
+    } else {
+      log('Test 4 result: '+JSON.stringify(data).slice(0,200),'info');
+    }
+  }catch(e){log('Test 4 FAIL: '+e.message,'fail')}
+
+  log('Done. Share these results to diagnose the issue.','info');
+}
+</script>
+</body>
+</html>

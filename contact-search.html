@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarmReach - Contact Search</title>
+<style>
+:root{
+  --bg:#0a0a0f;--sur:#111118;--sur2:#1a1a24;
+  --bdr:#2a2a3a;--bdr2:#3a3a50;
+  --acc:#7c6af7;--acc2:#a89dff;--aglow:rgba(124,106,247,0.15);
+  --txt:#f0eff8;--txt2:#9896b0;--txt3:#5e5c78;
+  --grn:#3ddba0;--amb:#f5a623;--red:#f56565;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,247,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,247,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:0 20px 60px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--bdr);margin-bottom:24px}
+.logo{display:flex;align-items:center;gap:10px}
+.lmark{width:32px;height:32px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff}
+.ltxt{font-size:17px;font-weight:700}
+.lsub{font-size:11px;color:var(--txt3);margin-top:1px}
+.hstats{display:flex;gap:20px}
+.hs{text-align:right}
+.hs-n{font-size:20px;font-weight:700;color:var(--acc2);font-family:monospace}
+.hs-l{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.cfg{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:18px 20px;margin-bottom:16px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.cfg.hide{display:none}
+.cg{display:flex;flex-direction:column;gap:5px;flex:1;min-width:190px}
+.cl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.1em}
+input,select,textarea{background:var(--bg);border:1px solid var(--bdr2);border-radius:8px;color:var(--txt);font-size:13px;padding:8px 11px;outline:none;transition:border-color .2s;width:100%;font-family:inherit}
+input,select{height:36px}
+textarea{height:80px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select option{background:var(--sur2)}
+.cbtn{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:0 20px;font-size:13px;font-weight:600;cursor:pointer;height:36px;white-space:nowrap}
+.cbtn:hover{opacity:.85}
+.connbar{display:none;align-items:center;gap:8px;padding:9px 14px;background:rgba(61,219,160,.07);border:1px solid rgba(61,219,160,.2);border-radius:8px;margin-bottom:16px;font-size:12px;color:var(--grn)}
+.connbar.on{display:flex}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn)}
+.chg{margin-left:auto;font-size:11px;color:var(--txt3);cursor:pointer;text-decoration:underline}
+.sbox{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:20px;margin-bottom:16px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px;margin-bottom:14px}
+.fg{display:flex;flex-direction:column;gap:4px}
+.fl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.qf{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.qc{font-size:11px;padding:4px 11px;border-radius:20px;border:1px solid var(--bdr2);color:var(--txt2);cursor:pointer;background:transparent;transition:all .15s}
+.qc.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.sa{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bsrch{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:9px 24px;font-size:13px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:7px}
+.bsrch:hover{opacity:.88}
+.bsec{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer}
+.bsec:hover{background:var(--sur2)}
+.bgrn{background:transparent;color:var(--grn);border:1px solid rgba(61,219,160,.3);border-radius:8px;padding:9px 16px;font-size:13px;cursor:pointer}
+.bgrn:hover{background:rgba(61,219,160,.07)}
+.rc{font-size:12px;color:var(--txt3);margin-left:6px}
+.selbar{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--sur);border:1px solid var(--bdr2);border-radius:10px;margin-bottom:12px;flex-wrap:wrap}
+.selbar.on{display:flex}
+.sellbl{font-size:12px;color:var(--txt2);flex:1}
+.sellbl b{color:var(--acc2)}
+.bsel{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:7px;padding:6px 12px;font-size:11px;cursor:pointer}
+.bsel:hover{background:var(--sur2)}
+.benrich{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.benrich:hover{opacity:.85}
+.bclrsel{background:transparent;color:var(--txt3);border:none;font-size:11px;cursor:pointer;padding:4px 8px}
+.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em}
+.rg{display:flex;flex-direction:column;gap:7px}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:11px;overflow:hidden;transition:border-color .15s}
+.card:hover{border-color:var(--bdr2)}
+.card.sel{border-color:var(--acc);background:rgba(124,106,247,.04)}
+.card.updated{border-color:var(--grn)}
+.crow{display:grid;grid-template-columns:32px 42px 1fr auto;gap:11px;align-items:center;padding:13px 16px;cursor:pointer}
+.chk{width:17px;height:17px;border-radius:4px;border:1.5px solid var(--bdr2);background:transparent;cursor:pointer;appearance:none;-webkit-appearance:none;transition:all .15s;flex-shrink:0}
+.chk:checked{background:var(--acc);border-color:var(--acc)}
+.chk:checked::after{content:'';display:block;width:5px;height:9px;border:2px solid #fff;border-top:none;border-left:none;transform:rotate(45deg) translate(1px,-1px);margin:1px auto}
+.av{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.cm{min-width:0}
+.cn{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.ct{font-size:12px;color:var(--txt2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px}
+.cp{display:flex;gap:5px;flex-wrap:wrap}
+.pi{font-size:10px;padding:2px 7px;border-radius:4px;white-space:nowrap}
+.pb{background:rgba(124,106,247,.12);color:var(--acc2)}
+.pg{background:rgba(255,255,255,.06);color:var(--txt3)}
+.pa{background:rgba(245,166,35,.1);color:var(--amb)}
+.cr2{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.sr{width:33px;height:33px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--bdr)}
+.sh{border-color:var(--grn);color:var(--grn)}
+.sm{border-color:var(--amb);color:var(--amb)}
+.sl{border-color:var(--txt3);color:var(--txt3)}
+.eb{font-size:10px;padding:2px 7px;border-radius:4px}
+.ye{background:rgba(61,219,160,.1);color:var(--grn)}
+.ne{background:rgba(255,255,255,.04);color:var(--txt3)}
+.det{display:none;padding:0 16px 0 100px;border-top:1px solid var(--bdr)}
+.det.on{display:block}
+.det-inner{padding:12px 0 14px}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:10px}
+.dk{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.dv{font-size:12px;color:var(--txt2);word-break:break-all}
+.da{color:var(--acc2);text-decoration:none}
+.da:hover{text-decoration:underline}
+.sk{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px}
+.st{font-size:10px;padding:2px 8px;border-radius:4px;background:rgba(124,106,247,.08);color:var(--acc2)}
+.det-actions{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--bdr);margin-top:4px}
+.bedit{background:transparent;color:var(--acc2);border:1px solid rgba(124,106,247,.3);border-radius:7px;padding:6px 14px;font-size:12px;cursor:pointer}
+.bedit:hover{background:var(--aglow)}
+.bopen{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:7px;padding:6px 14px;font-size:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.bopen:hover{background:var(--sur2)}
+.pag{display:flex;justify-content:center;gap:6px;margin-top:18px;flex-wrap:wrap}
+.pp{background:var(--sur);border:1px solid var(--bdr);border-radius:7px;color:var(--txt2);font-size:12px;padding:6px 13px;cursor:pointer;transition:all .15s}
+.pp:hover,.pp.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.pp:disabled{opacity:.3;cursor:default}
+.empty{text-align:center;padding:56px 20px;color:var(--txt3);font-size:13px}
+.eico{font-size:30px;margin-bottom:10px;color:var(--bdr2)}
+.spin{width:22px;height:22px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 10px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(245,101,101,.08);border:1px solid rgba(245,101,101,.2);border-radius:8px;padding:12px 16px;color:var(--red);font-size:13px;margin-bottom:12px}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--sur2);border:1px solid var(--bdr2);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--txt);z-index:200;transition:opacity .3s;pointer-events:none}
+.toast.grn{border-color:rgba(61,219,160,.4);color:var(--grn)}
+.toast.hide{opacity:0}
+.ubadge{display:inline-block;font-size:9px;padding:1px 6px;border-radius:3px;background:rgba(61,219,160,.12);color:var(--grn);margin-left:6px;vertical-align:middle}
+/* ENRICH MODAL */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:center;justify-content:center}
+.mbg.on{display:flex}
+.mod{background:var(--sur);border:1px solid var(--bdr2);border-radius:14px;padding:26px;max-width:540px;width:92%;max-height:80vh;overflow-y:auto}
+.mh{font-size:15px;font-weight:700;margin-bottom:4px}
+.ms{font-size:12px;color:var(--txt3);margin-bottom:18px}
+.mcl{display:flex;flex-direction:column;gap:5px;margin-bottom:18px;max-height:200px;overflow-y:auto}
+.mrow{display:flex;align-items:center;gap:9px;padding:7px 10px;background:var(--sur2);border-radius:7px;font-size:12px}
+.mrn{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrt{font-size:11px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+.mre{font-size:10px;padding:2px 6px;border-radius:3px}
+.cbox{background:var(--sur2);border-radius:9px;padding:13px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.cv{font-size:22px;font-weight:700;color:var(--amb);font-family:monospace}
+.cmd{background:var(--bg);border:1px solid var(--bdr);border-radius:8px;padding:11px 13px;font-family:monospace;font-size:11px;color:var(--grn);white-space:pre;overflow-x:auto;margin-bottom:14px;line-height:1.7}
+.mac{display:flex;gap:9px;justify-content:flex-end;align-items:center}
+.bcopy{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer}
+.bcopy:hover{opacity:.85}
+.bcan{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:8px 16px;font-size:13px;cursor:pointer}
+.bcan:hover{background:var(--sur2)}
+.cok{display:none;font-size:11px;color:var(--grn)}
+.cok.on{display:block}
+/* EDIT PANEL */
+.epbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:150;justify-content:flex-end}
+.epbg.on{display:flex}
+.ep{background:var(--sur);border-left:1px solid var(--bdr2);width:420px;max-width:95vw;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.ep-hdr{padding:20px 20px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ep-av{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.ep-name{font-size:14px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep-sub{font-size:11px;color:var(--txt3);margin-top:1px}
+.ep-close{background:transparent;border:none;color:var(--txt3);cursor:pointer;font-size:22px;line-height:1;padding:4px;flex-shrink:0}
+.ep-close:hover{color:var(--txt)}
+.ep-body{padding:18px 20px;flex:1;display:flex;flex-direction:column;gap:12px}
+.ep-notice{background:rgba(124,106,247,.08);border:1px solid rgba(124,106,247,.2);border-radius:8px;padding:10px 13px;font-size:12px;color:var(--acc2);line-height:1.5}
+.ep-sec{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
+.ep-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ep-f{display:flex;flex-direction:column;gap:5px}
+.ep-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.ep-inp{background:var(--bg);border:1px solid var(--bdr2);border-radius:7px;color:var(--txt);font-size:12px;padding:7px 10px;outline:none;width:100%;height:34px;font-family:inherit;transition:border-color .2s}
+.ep-inp:focus{border-color:var(--acc)}
+.ep-sel{background:var(--bg);border:1px solid var(--bdr2);border-radius:7px;color:var(--txt);font-size:12px;padding:7px 10px;outline:none;width:100%;height:34px;font-family:inherit}
+.ep-sel:focus{border-color:var(--acc)}
+.ep-sel option{background:var(--sur2)}
+.ep-ta{background:var(--bg);border:1px solid var(--bdr2);border-radius:7px;color:var(--txt);font-size:12px;padding:7px 10px;outline:none;width:100%;height:80px;resize:vertical;font-family:inherit;line-height:1.5}
+.ep-ta:focus{border-color:var(--acc)}
+.ep-stags{display:flex;flex-wrap:wrap;gap:5px;min-height:32px;padding:6px 8px;background:var(--bg);border:1px solid var(--bdr2);border-radius:7px}
+.ep-stag{font-size:11px;padding:2px 8px;border-radius:4px;background:rgba(124,106,247,.1);color:var(--acc2);display:flex;align-items:center;gap:4px}
+.ep-sx{cursor:pointer;color:var(--txt3);font-size:14px;line-height:1}
+.ep-sx:hover{color:var(--red)}
+.ep-sadd{display:flex;gap:6px}
+.ep-sadd input{flex:1;height:30px;font-size:12px}
+.ep-sbtn{background:var(--acc);color:#fff;border:none;border-radius:7px;padding:0 12px;font-size:12px;cursor:pointer;height:30px}
+.ep-footer{padding:16px 20px;border-top:1px solid var(--bdr);display:flex;gap:9px;align-items:center;flex-shrink:0}
+.ep-save{background:var(--grn);color:#0a2e1e;border:none;border-radius:8px;padding:10px 0;font-size:13px;font-weight:700;cursor:pointer;flex:1}
+.ep-save:hover{opacity:.85}
+.ep-save:disabled{opacity:.4;cursor:default}
+.ep-cancel{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer}
+.ep-cancel:hover{background:var(--sur2)}
+.ep-saving{display:none;font-size:12px;color:var(--grn)}
+@media(max-width:580px){.sg{grid-template-columns:1fr 1fr}.crow{grid-template-columns:26px 36px 1fr auto;gap:8px}.hstats{display:none}.det{padding-left:16px}.ep{width:100vw}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+  <div class="logo">
+    <div class="lmark">W</div>
+    <div><div class="ltxt">WarmReach</div><div class="lsub">contact intelligence</div></div>
+  </div>
+  <div class="hstats">
+    <div class="hs"><div class="hs-n" id="tc">-</div><div class="hs-l">total contacts</div></div>
+    <div class="hs"><div class="hs-n" id="ec">-</div><div class="hs-l">with email</div></div>
+  </div>
+</div>
+
+<div id="err-box" class="err" style="display:none"></div>
+
+<div class="cfg" id="cfg">
+  <div class="cg"><div class="cl">Supabase Project URL</div><input id="sb-url" placeholder="https://xxxx.supabase.co"/></div>
+  <div class="cg"><div class="cl">Anon or Service Key</div><input id="sb-key" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..."/></div>
+  <button class="cbtn" onclick="connect()">Connect</button>
+</div>
+<div class="connbar" id="connbar">
+  <div class="dot"></div><span id="conn-lbl">Connected</span>
+  <span class="chg" onclick="showCfg()">change</span>
+</div>
+
+<div class="sbox">
+  <div class="sg">
+    <div class="fg"><div class="fl">Name</div><input id="f-name" placeholder="e.g. Priya Sharma"/></div>
+    <div class="fg"><div class="fl">Job Title</div><input id="f-title" placeholder="e.g. Founder, CTO"/></div>
+    <div class="fg"><div class="fl">Company</div><input id="f-company" placeholder="e.g. Tata, Infosys"/></div>
+    <div class="fg"><div class="fl">Industry</div><input id="f-industry" placeholder="e.g. software, finance"/></div>
+    <div class="fg"><div class="fl">City or Region</div><input id="f-loc" placeholder="e.g. Mumbai, Pune"/></div>
+    <div class="fg"><div class="fl">Skill</div><input id="f-skill" placeholder="e.g. python, marketing"/></div>
+    <div class="fg"><div class="fl">Email contains</div><input id="f-email" placeholder="e.g. gmail.com"/></div>
+    <div class="fg"><div class="fl">Company Size</div>
+      <select id="f-size"><option value="">Any size</option><option value="micro">Micro (1-10)</option><option value="small">Small (11-200)</option><option value="mid">Mid (201-1000)</option><option value="large">Large (1001-10000)</option><option value="enterprise">Enterprise (10000+)</option></select>
+    </div>
+    <div class="fg"><div class="fl">Has Email</div>
+      <select id="f-hasemail"><option value="">Any</option><option value="true">Email available</option><option value="false">No email</option></select>
+    </div>
+    <div class="fg"><div class="fl">Min Experience (yrs)</div><input id="f-exp" type="number" placeholder="e.g. 5" min="0"/></div>
+    <div class="fg"><div class="fl">Gender</div>
+      <select id="f-gender"><option value="">Any</option><option value="male">Male</option><option value="female">Female</option></select>
+    </div>
+    <div class="fg"><div class="fl">Connections</div>
+      <select id="f-conn"><option value="">Any</option><option value="500">500+</option><option value="100">100+</option><option value="50">50+</option></select>
+    </div>
+  </div>
+  <div class="qf">
+    <button class="qc" data-seg="icp" onclick="qf(this)">ICP Tier 1</button>
+    <button class="qc" data-seg="decision" onclick="qf(this)">Decision Makers</button>
+    <button class="qc" data-seg="email" onclick="qf(this)">Email Ready</button>
+    <button class="qc" data-seg="india" onclick="qf(this)">India</button>
+    <button class="qc" data-seg="tech" onclick="qf(this)">Tech / IT</button>
+    <button class="qc" data-seg="highconn" onclick="qf(this)">500+ Connections</button>
+  </div>
+  <div class="sa">
+    <button class="bsrch" onclick="search(1)">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="6.5" r="5"/><path d="M11 11l3 3"/></svg>
+      Search
+    </button>
+    <button class="bsec" onclick="clearAll()">Clear</button>
+    <span class="rc" id="rc"></span>
+    <button class="bgrn" id="btn-exp" onclick="exportCSV()" style="display:none">Export CSV</button>
+  </div>
+</div>
+
+<div class="selbar" id="selbar">
+  <div class="sellbl"><b id="selcnt">0</b> selected</div>
+  <button class="bsel" onclick="selAll()">Select all on page</button>
+  <button class="bclrsel" onclick="clearSel()">Clear</button>
+  <button class="benrich" onclick="openModal()">Enrich with Proxycurl</button>
+</div>
+
+<div class="rh" id="rh" style="display:none">
+  <span id="rl">results</span><span>sorted by completeness</span>
+</div>
+<div class="rg" id="rg">
+  <div class="empty"><div class="eico">[ ]</div>Connect Supabase above, then search</div>
+</div>
+<div class="pag" id="pag"></div>
+</div>
+
+<!-- ENRICH MODAL -->
+<div class="mbg" id="mbg" onclick="if(event.target===this)closeModal()">
+  <div class="mod">
+    <div class="mh">Enrich selected contacts</div>
+    <div class="ms" id="msub"></div>
+    <div class="mcl" id="mcl"></div>
+    <div class="cbox">
+      <div><div style="font-size:12px;color:var(--txt2)">Estimated cost</div><div style="font-size:11px;color:var(--txt3);margin-top:2px">$0.01 per contact</div></div>
+      <div class="cv" id="mcost">$0.00</div>
+    </div>
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:6px">Run in PowerShell:</div>
+    <div class="cmd" id="mcmd"></div>
+    <div class="mac">
+      <span class="cok" id="cok">copied!</span>
+      <button class="bcan" onclick="closeModal()">Close</button>
+      <button class="bcopy" onclick="copyCmd()">Copy command</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT PANEL -->
+<div class="epbg" id="epbg" onclick="if(event.target===this)closeEp()">
+  <div class="ep">
+    <div class="ep-hdr">
+      <div class="ep-av" id="ep-av"></div>
+      <div style="flex:1;min-width:0">
+        <div class="ep-name" id="ep-name"></div>
+        <div class="ep-sub" id="ep-sub"></div>
+      </div>
+      <button class="ep-close" onclick="closeEp()">x</button>
+    </div>
+    <div class="ep-body" id="ep-body"></div>
+    <div class="ep-footer">
+      <span class="ep-saving" id="ep-saving">Saving...</span>
+      <button class="ep-cancel" onclick="closeEp()">Cancel</button>
+      <button class="ep-save" id="ep-save" onclick="saveContact()">Save to Supabase</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast hide" id="toast"></div>
+
+<script>
+var CFG={url:'',key:''};
+var page=1,results=[],selected=new Set();
+var editContact=null,editSkills=[];
+var PS=25;
+
+function sbUrl(table){return CFG.url+'/rest/v1/'+table}
+function sbH(extra){
+  var h={'apikey':CFG.key,'Authorization':'Bearer '+CFG.key,'Content-Type':'application/json'};
+  if(extra)Object.assign(h,extra);
+  return h;
+}
+
+async function sbGet(table,params,countHdr){
+  var url=sbUrl(table)+'?'+params;
+  var h=sbH(countHdr?{'Prefer':'count=exact'}:{});
+  if(countHdr){h['Range']='0-999999';h['Range-Unit']='items'}
+  var r=await fetch(url,{headers:h});
+  if(!r.ok){var t=await r.text();throw new Error(r.status+' '+t.slice(0,200))}
+  var d=await r.json();
+  var cr=r.headers.get('Content-Range');
+  var total=null;
+  if(cr){var m=cr.match(/\/(\d+)/);if(m)total=parseInt(m[1])}
+  return{data:d,total:total}
+}
+
+async function sbGetPage(table,params,from,to){
+  var url=sbUrl(table)+'?'+params;
+  var h=sbH({'Prefer':'count=exact','Range':from+'-'+to,'Range-Unit':'items'});
+  var r=await fetch(url,{headers:h});
+  if(!r.ok){var t=await r.text();throw new Error(r.status+' '+t.slice(0,200))}
+  var d=await r.json();
+  var cr=r.headers.get('Content-Range');
+  var total=null;
+  if(cr){var m=cr.match(/\/(\d+)/);if(m)total=parseInt(m[1])}
+  return{data:d,total:total}
+}
+
+async function sbPatch(table,id,body){
+  var r=await fetch(sbUrl(table)+'?id=eq.'+id,{
+    method:'PATCH',
+    headers:sbH({'Prefer':'return=minimal'}),
+    body:JSON.stringify(body)
+  });
+  if(!r.ok){var t=await r.text();throw new Error(r.status+' '+t.slice(0,200))}
+  return true;
+}
+
+async function sbPost(table,body,prefer){
+  var r=await fetch(sbUrl(table),{
+    method:'POST',
+    headers:sbH({'Prefer':prefer||'return=minimal'}),
+    body:JSON.stringify(body)
+  });
+  if(!r.ok){var t=await r.text();throw new Error(r.status+' '+t.slice(0,200))}
+  if(prefer&&prefer.indexOf('return=representation')>=0){return await r.json()}
+  return true;
+}
+
+async function sbCount(table,filter){
+  var url=sbUrl(table)+'?select=id'+(filter?'&'+filter:'');
+  var r=await fetch(url,{headers:sbH({'Prefer':'count=exact','Range':'0-0','Range-Unit':'items','Accept':'application/json'})});
+  var cr=r.headers.get('Content-Range');
+  if(cr){var m=cr.match(/\/(\d+)/);if(m)return parseInt(m[1])}
+  try{var d=await r.json();if(Array.isArray(d))return d.length}catch(e){}
+  return 0;
+}
+
+// connect - simple, same as last working version
+async function connect(){
+  var url=document.getElementById('sb-url').value.trim().replace(/\/$/,'');
+  var key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){showErr('Enter both URL and key');return}
+  CFG={url:url,key:key};
+  try{
+    var r=await fetch(url+'/rest/v1/contacts?select=id&limit=1',{
+      headers:{'apikey':key,'Authorization':'Bearer '+key,'Accept':'application/json'}
+    });
+    if(!r.ok){var t=await r.text();showErr('Connection failed ('+r.status+'): '+t.slice(0,200));return}
+  }catch(e){showErr('Cannot reach Supabase: '+e.message);return}
+  localStorage.setItem('wr_url',url);
+  localStorage.setItem('wr_key',key);
+  document.getElementById('cfg').classList.add('hide');
+  document.getElementById('connbar').classList.add('on');
+  document.getElementById('conn-lbl').textContent='Connected to '+url.replace('https://','').split('.')[0]+'.supabase.co';
+  hideErr();
+  loadStats();
+}
+function showCfg(){document.getElementById('cfg').classList.remove('hide');document.getElementById('connbar').classList.remove('on')}
+
+async function loadStats(){
+  try{
+    var t=await sbCount('contacts','');
+    document.getElementById('tc').textContent=t.toLocaleString();
+    var e=await sbCount('contacts','has_email=eq.true');
+    document.getElementById('ec').textContent=e.toLocaleString();
+  }catch(e){showErr('Stats error: '+e.message)}
+}
+
+var AVC=[['#3d1a7a','#a89dff'],['#0a3d2e','#3ddba0'],['#3d1a1a','#f08080'],['#1a2e3d','#7ec8f0'],['#2e3d1a','#a8d060'],['#3d2e1a','#f5c060']];
+function gc(n){var h=0;for(var i=0;i<(n||'?').length;i++)h=(h*31+(n||'?').charCodeAt(i))%6;return AVC[h]}
+function ini(n){if(!n)return'?';var p=n.trim().split(/\s+/);return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+function v(id){return document.getElementById(id).value.trim()}
+
+async function search(p){
+  if(!CFG.url){showErr('Connect Supabase first');return}
+  page=p||1;
+  document.getElementById('rg').innerHTML='<div class="empty"><div class="spin"></div>Searching...</div>';
+  document.getElementById('pag').innerHTML='';
+  document.getElementById('rh').style.display='none';
+  clearSel();hideErr();
+
+  var f={name:v('f-name'),title:v('f-title'),company:v('f-company'),industry:v('f-industry'),
+         loc:v('f-loc'),skill:v('f-skill'),email:v('f-email'),size:v('f-size'),
+         hasemail:v('f-hasemail'),exp:v('f-exp'),gender:v('f-gender'),conn:v('f-conn')};
+
+  var sel='id,full_name,job_title,email,mobile,industry,location_city,location_region,location_country,linkedin_url,linkedin_connections,years_experience,inferred_salary,summary,skills,has_email,profile_completeness,gender,company_id';
+  var filters=['select='+encodeURIComponent(sel)];
+  if(f.name)    filters.push('full_name=ilike.*'+encodeURIComponent(f.name)+'*');
+  if(f.title)   filters.push('job_title=ilike.*'+encodeURIComponent(f.title)+'*');
+  if(f.industry)filters.push('industry=ilike.*'+encodeURIComponent(f.industry)+'*');
+  if(f.email)   filters.push('email=ilike.*'+encodeURIComponent(f.email)+'*');
+  if(f.gender)  filters.push('gender=eq.'+f.gender);
+  if(f.hasemail)filters.push('has_email=eq.'+f.hasemail);
+  if(f.exp)     filters.push('years_experience=gte.'+f.exp);
+  if(f.conn)    filters.push('linkedin_connections=gte.'+f.conn);
+  if(f.loc)     filters.push('or=(location_city.ilike.*'+encodeURIComponent(f.loc)+'*,location_region.ilike.*'+encodeURIComponent(f.loc)+'*,location_country.ilike.*'+encodeURIComponent(f.loc)+'*)');
+  if(f.skill)   filters.push('skills=cs.{'+encodeURIComponent(f.skill.toLowerCase())+'}');
+  filters.push('order=profile_completeness.desc.nullslast');
+
+  try{
+    var from=(page-1)*PS, to=from+PS-1;
+    var res=await sbGetPage('contacts',filters.join('&'),from,to);
+    var rows=res.data||[];
+    var total=res.total||0;
+
+    // fetch companies
+    var coIds=[];
+    rows.forEach(function(r){if(r.company_id&&coIds.indexOf(r.company_id)<0)coIds.push(r.company_id)});
+    var coMap={};
+    if(coIds.length){
+      try{
+        var cr=await sbGet('companies','select=id,name,industry,size_range,size_bucket,website&id=in.('+coIds.join(',')+')');
+        (cr.data||[]).forEach(function(c){coMap[c.id]=c});
+      }catch(e){}
+    }
+    rows=rows.map(function(r){return Object.assign({},r,{company:coMap[r.company_id]||null})});
+
+    // client side filters
+    if(f.company){var cq=f.company.toLowerCase();rows=rows.filter(function(r){return r.company&&r.company.name&&r.company.name.toLowerCase().indexOf(cq)>=0})}
+    if(f.size){rows=rows.filter(function(r){return r.company&&r.company.size_bucket===f.size})}
+
+    results=rows;
+    render(rows,total);
+  }catch(e){
+    document.getElementById('rg').innerHTML='<div class="empty">Error: '+e.message+'</div>';
+    showErr(e.message);
+  }
+}
+
+function render(rows,total){
+  var grid=document.getElementById('rg');
+  if(!rows.length){
+    grid.innerHTML='<div class="empty"><div class="eico">[ ]</div>No contacts found.</div>';
+    document.getElementById('rc').textContent='0';
+    document.getElementById('rh').style.display='none';
+    document.getElementById('btn-exp').style.display='none';
+    return;
+  }
+  document.getElementById('rc').textContent=total.toLocaleString()+' total';
+  document.getElementById('rl').textContent='showing '+((page-1)*PS+1)+'-'+Math.min(page*PS,total)+' of '+total.toLocaleString();
+  document.getElementById('rh').style.display='flex';
+  document.getElementById('btn-exp').style.display='block';
+
+  grid.innerHTML=rows.map(function(c,i){
+    var col=gc(c.full_name);var bg=col[0];var fg=col[1];
+    var sc=c.profile_completeness>=70?'sh':c.profile_completeness>=40?'sm':'sl';
+    var co=c.company||{};
+    var loc=[c.location_city,c.location_country].filter(Boolean).join(', ');
+    var isSel=selected.has(c.id);
+    var wasUp=localStorage.getItem('wr_up_'+c.id);
+    return '<div class="card'+(isSel?' sel':'')+(wasUp?' updated':'')+'" id="card-'+c.id+'">'+
+      '<div class="crow" onclick="cardClick(event,\''+c.id+'\','+i+')">'+
+        '<input type="checkbox" class="chk" id="chk-'+c.id+'"'+(isSel?' checked':'')+' onclick="toggleSel(event,\''+c.id+'\')"/>'+
+        '<div class="av" style="background:'+bg+';color:'+fg+'">'+ini(c.full_name)+'</div>'+
+        '<div class="cm">'+
+          '<div class="cn">'+( c.full_name||'-')+(wasUp?'<span class="ubadge">updated</span>':'')+'</div>'+
+          '<div class="ct">'+(c.job_title||'')+(co.name?' &middot; '+co.name:'')+'</div>'+
+          '<div class="cp">'+
+            (c.industry?'<span class="pi pb">'+c.industry+'</span>':'')+
+            (loc?'<span class="pi pg">'+loc+'</span>':'')+
+            (c.years_experience?'<span class="pi pa">'+c.years_experience+'y exp</span>':'')+
+          '</div>'+
+        '</div>'+
+        '<div class="cr2">'+
+          '<div class="sr '+sc+'">'+(c.profile_completeness||0)+'</div>'+
+          '<div class="eb '+(c.has_email?'ye':'ne')+'">'+(c.has_email?'email':'no email')+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div class="det" id="det-'+i+'">'+
+        '<div class="det-inner">'+
+          '<div class="dg">'+
+            (c.email?'<div><div class="dk">Email</div><div class="dv">'+c.email+'</div></div>':'')+
+            (c.mobile?'<div><div class="dk">Mobile</div><div class="dv">'+c.mobile+'</div></div>':'')+
+            (c.location_region?'<div><div class="dk">Region</div><div class="dv">'+c.location_region+'</div></div>':'')+
+            (c.linkedin_url?'<div><div class="dk">LinkedIn</div><div class="dv"><a class="da" href="https://'+c.linkedin_url+'" target="_blank">'+c.linkedin_url.replace('linkedin.com/in/','')+'</a></div></div>':'')+
+            (c.linkedin_connections?'<div><div class="dk">Connections</div><div class="dv">'+c.linkedin_connections+'</div></div>':'')+
+            (c.inferred_salary?'<div><div class="dk">Salary</div><div class="dv">'+c.inferred_salary+'</div></div>':'')+
+            (co.website?'<div><div class="dk">Website</div><div class="dv"><a class="da" href="https://'+co.website+'" target="_blank">'+co.website+'</a></div></div>':'')+
+            (co.size_range?'<div><div class="dk">Company size</div><div class="dv">'+co.size_range+'</div></div>':'')+
+          '</div>'+
+          ((c.skills||[]).length?'<div class="sk">'+c.skills.slice(0,8).map(function(s){return'<span class="st">'+s+'</span>'}).join('')+(c.skills.length>8?'<span class="st">+'+( c.skills.length-8)+'</span>':'')+'</div>':'')+
+          (c.summary?'<div style="font-size:12px;color:var(--txt2);line-height:1.6;font-style:italic;margin-bottom:10px">"'+c.summary.slice(0,200)+(c.summary.length>200?'...':'')+'"</div>':'')+
+          '<div class="det-actions">'+
+            '<button class="bedit" onclick="openEdit(\''+c.id+'\')">Edit / Update from LinkedIn</button>'+
+            (c.linkedin_url?'<a class="bopen" href="https://'+c.linkedin_url+'" target="_blank"><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2H2a1 1 0 00-1 1v7a1 1 0 001 1h7a1 1 0 001-1V7"/><path d="M8 1h3v3"/><path d="M11 1L6 6"/></svg>Open LinkedIn</a>':'')+
+          '</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+
+  var tp=Math.ceil(total/PS);
+  if(tp>1){
+    var h='<button class="pp" onclick="search('+(page-1)+')" '+(page===1?'disabled':'')+'>Prev</button>';
+    var s=Math.max(1,page-2),e=Math.min(tp,s+4);
+    for(var x=s;x<=e;x++)h+='<button class="pp'+(x===page?' on':'')+'" onclick="search('+x+')">'+x+'</button>';
+    if(e<tp)h+='<span style="color:var(--txt3);padding:0 4px">...</span><button class="pp" onclick="search('+tp+')">'+tp+'</button>';
+    h+='<button class="pp" onclick="search('+(page+1)+')" '+(page===tp?'disabled':'')+'>Next</button>';
+    document.getElementById('pag').innerHTML=h;
+  }
+}
+
+function cardClick(e,id,idx){
+  if(e.target.classList.contains('chk'))return;
+  if(e.target.closest&&(e.target.closest('.bedit')||e.target.closest('.bopen')))return;
+  var d=document.getElementById('det-'+idx);
+  if(d)d.classList.toggle('on');
+}
+
+// ---- EDIT PANEL
+function openEdit(id){
+  var c=null;
+  for(var i=0;i<results.length;i++){if(results[i].id===id){c=results[i];break}}
+  if(!c)return;
+  editContact=c;
+  editSkills=(c.skills||[]).slice();
+  var co=c.company||{};
+  var col=gc(c.full_name);
+  document.getElementById('ep-av').style.background=col[0];
+  document.getElementById('ep-av').style.color=col[1];
+  document.getElementById('ep-av').textContent=ini(c.full_name);
+  document.getElementById('ep-name').textContent=c.full_name||'-';
+  document.getElementById('ep-sub').textContent=c.job_title||(co.name?co.name:'');
+
+  var sizeOpts=['','1-10','11-50','51-200','201-500','501-1000','1001-5000','5001-10000','10001+'];
+  var sizeHtml=sizeOpts.map(function(s){
+    return '<option value="'+s+'"'+(co.size_range===s?' selected':'')+'>'+( s||'-- unchanged --')+'</option>'
+  }).join('');
+
+  document.getElementById('ep-body').innerHTML=
+    '<div class="ep-notice">Open LinkedIn, read their current data, fill in changes below, then Save.</div>'+
+    '<div class="ep-sec">Contact info</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">Email</div><input class="ep-inp" id="ep-email" value="'+(c.email||'')+'" placeholder="email@example.com"/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">Mobile</div><input class="ep-inp" id="ep-mobile" value="'+(c.mobile||'')+'" placeholder="+91 98..."/></div>'+
+    '</div>'+
+    '<div class="ep-sec">Current role</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">Job Title</div><input class="ep-inp" id="ep-title" value="'+(c.job_title||'')+'" placeholder="Founder, CTO..."/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">Company Name</div><input class="ep-inp" id="ep-coname" value="'+(co.name||'')+'" placeholder="Company name"/></div>'+
+    '</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">Company Website</div><input class="ep-inp" id="ep-coweb" value="'+(co.website||'')+'" placeholder="company.com"/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">Company Size</div><select class="ep-sel" id="ep-cosize">'+sizeHtml+'</select></div>'+
+    '</div>'+
+    '<div class="ep-sec">Industry and experience</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">Industry</div><input class="ep-inp" id="ep-industry" value="'+(c.industry||'')+'" placeholder="e.g. software"/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">Years Experience</div><input class="ep-inp" id="ep-yexp" type="number" value="'+(c.years_experience||'')+'" min="0" max="60"/></div>'+
+    '</div>'+
+    '<div class="ep-sec">Location</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">City</div><input class="ep-inp" id="ep-city" value="'+(c.location_city||'')+'" placeholder="Mumbai"/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">Country</div><input class="ep-inp" id="ep-country" value="'+(c.location_country||'')+'" placeholder="India"/></div>'+
+    '</div>'+
+    '<div class="ep-sec">LinkedIn</div>'+
+    '<div class="ep-row">'+
+      '<div class="ep-f"><div class="ep-lbl">Connections</div><input class="ep-inp" id="ep-conn2" type="number" value="'+(c.linkedin_connections||'')+'" placeholder="500"/></div>'+
+      '<div class="ep-f"><div class="ep-lbl">LinkedIn URL</div><input class="ep-inp" id="ep-liurl" value="'+(c.linkedin_url||'')+'" placeholder="linkedin.com/in/..."/></div>'+
+    '</div>'+
+    '<div class="ep-sec">Summary (paste from LinkedIn About section)</div>'+
+    '<textarea class="ep-ta" id="ep-summary" placeholder="Paste their current bio here...">'+(c.summary||'')+'</textarea>'+
+    '<div class="ep-sec">Skills</div>'+
+    '<div class="ep-stags" id="ep-stags"></div>'+
+    '<div class="ep-sadd"><input id="ep-sinp" placeholder="Type skill and press Enter" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addSkill()}"/><button class="ep-sbtn" onclick="addSkill()">Add</button></div>';
+
+  renderSkillTags();
+  document.getElementById('epbg').classList.add('on');
+}
+
+function renderSkillTags(){
+  var wrap=document.getElementById('ep-stags');
+  if(!wrap)return;
+  wrap.innerHTML=editSkills.map(function(s,i){
+    return '<span class="ep-stag">'+s+'<span class="ep-sx" onclick="removeSkill('+i+')">x</span></span>'
+  }).join('');
+}
+function addSkill(){
+  var inp=document.getElementById('ep-sinp');
+  var val=(inp.value||'').trim().toLowerCase();
+  if(!val)return;
+  if(editSkills.indexOf(val)<0)editSkills.push(val);
+  inp.value='';renderSkillTags();
+}
+function removeSkill(i){editSkills.splice(i,1);renderSkillTags()}
+
+async function saveContact(){
+  if(!editContact)return;
+  var btn=document.getElementById('ep-save');
+  var sav=document.getElementById('ep-saving');
+  btn.disabled=true;sav.style.display='block';
+
+  try{
+    var co=editContact.company||{};
+    var newCoName=(document.getElementById('ep-coname').value||'').trim();
+    var newCoWeb=(document.getElementById('ep-coweb').value||'').trim().replace(/^https?:\/\//,'');
+    var newCoSize=document.getElementById('ep-cosize').value||'';
+
+    var newCompanyId=editContact.company_id||null;
+
+    // handle company changes
+    if(newCoName){
+      if(newCoName!==co.name){
+        // new company name - upsert and get id
+        var coPayload={name:newCoName};
+        if(newCoWeb)coPayload.website=newCoWeb;
+        if(newCoSize)coPayload.size_range=newCoSize;
+        var coResp=await sbPost('companies',coPayload,'resolution=merge-duplicates,return=representation');
+        var coData=Array.isArray(coResp)?coResp[0]:coResp;
+        if(coData&&coData.id)newCompanyId=coData.id;
+      } else if(editContact.company_id&&(newCoWeb||newCoSize)){
+        // same company, just updating details
+        var coPatch={};
+        if(newCoWeb)coPatch.website=newCoWeb;
+        if(newCoSize)coPatch.size_range=newCoSize;
+        if(Object.keys(coPatch).length)await sbPatch('companies',editContact.company_id,coPatch);
+      }
+    }
+
+    // build contact payload - always include all editable fields so updates are never skipped
+    var payload={};
+    var flds=[['ep-email','email'],['ep-mobile','mobile'],['ep-title','job_title'],
+              ['ep-industry','industry'],['ep-city','location_city'],['ep-country','location_country'],
+              ['ep-liurl','linkedin_url'],['ep-summary','summary']];
+    flds.forEach(function(pair){
+      var el=document.getElementById(pair[0]);
+      if(el){
+        var val=el.value.trim();
+        // include field if it has a value OR if it previously had a value (to allow updates)
+        payload[pair[1]]=val||null;
+      }
+    });
+    var yexp=document.getElementById('ep-yexp');
+    if(yexp&&yexp.value.trim())payload.years_experience=parseInt(yexp.value);
+    var conn2=document.getElementById('ep-conn2');
+    if(conn2&&conn2.value.trim())payload.linkedin_connections=parseInt(conn2.value);
+    // always include skills if there are any
+    payload.skills=editSkills.length?editSkills:null;
+    if(newCompanyId&&newCompanyId!==editContact.company_id)payload.company_id=newCompanyId;
+
+    // remove null values to avoid overwriting existing data with nulls
+    Object.keys(payload).forEach(function(k){if(payload[k]===null||payload[k]==='')delete payload[k]});
+
+    var companyChanged=(newCoName&&newCoName!==(co.name||''))||(newCoWeb&&newCoWeb!==(co.website||''))||(newCoSize&&newCoSize!==(co.size_range||''));
+    if(!Object.keys(payload).length&&!companyChanged){
+      showToast('Nothing changed','');
+      btn.disabled=false;sav.style.display='none';return;
+    }
+
+    if(Object.keys(payload).length)await sbPatch('contacts',editContact.id,payload);
+
+    // log to enrichment_log
+    var logFields=Object.assign({},payload);
+    if(newCoName&&newCoName!==co.name)logFields.company_name=newCoName;
+    var logs=Object.keys(logFields).filter(function(k){return k!=='profile_completeness'}).map(function(k){
+      return{contact_id:editContact.id,provider:'manual',field_updated:k,new_value:String(logFields[k]).slice(0,500),confidence:1.0}
+    });
+    try{if(logs.length)await sbPost('enrichment_log',logs)}catch(e){}
+
+    // mark updated in localStorage
+    localStorage.setItem('wr_up_'+editContact.id,'1');
+
+    // update results in memory
+    var idx=-1;
+    for(var i=0;i<results.length;i++){if(results[i].id===editContact.id){idx=i;break}}
+    if(idx>=0){
+      Object.assign(results[idx],payload);
+      if(newCoName)results[idx].company=Object.assign({},co,{name:newCoName,website:newCoWeb||co.website,size_range:newCoSize||co.size_range});
+    }
+
+    // update card in DOM
+    var card=document.getElementById('card-'+editContact.id);
+    if(card){
+      card.classList.add('updated');
+      var cn=card.querySelector('.cn');
+      if(cn&&!cn.querySelector('.ubadge'))cn.innerHTML+=('<span class="ubadge">updated</span>');
+      var ct=card.querySelector('.ct');
+      var dispTitle=payload.job_title||editContact.job_title||'';
+      var dispCo=newCoName||(editContact.company?editContact.company.name:'');
+      if(ct)ct.textContent=dispTitle+(dispCo?' &middot; '+dispCo:'');
+    }
+
+    closeEp();
+    showToast('Saved to Supabase','grn');
+    loadStats();
+
+  }catch(e){
+    showToast('Save failed: '+e.message,'');
+  }finally{
+    btn.disabled=false;sav.style.display='none';
+  }
+}
+
+function closeEp(){document.getElementById('epbg').classList.remove('on');editContact=null;editSkills=[]}
+
+// selection
+function toggleSel(e,id){
+  e.stopPropagation();
+  var chk=document.getElementById('chk-'+id);
+  var card=document.getElementById('card-'+id);
+  if(chk.checked){selected.add(id);if(card)card.classList.add('sel')}
+  else{selected.delete(id);if(card)card.classList.remove('sel')}
+  updSelBar();
+}
+function selAll(){results.forEach(function(c){selected.add(c.id);var k=document.getElementById('chk-'+c.id);var d=document.getElementById('card-'+c.id);if(k)k.checked=true;if(d)d.classList.add('sel')});updSelBar()}
+function clearSel(){selected.forEach(function(id){var k=document.getElementById('chk-'+id);var d=document.getElementById('card-'+id);if(k)k.checked=false;if(d)d.classList.remove('sel')});selected.clear();updSelBar()}
+function updSelBar(){document.getElementById('selcnt').textContent=selected.size;document.getElementById('selbar').classList.toggle('on',selected.size>0)}
+
+// enrich modal
+function openModal(){
+  if(!selected.size)return;
+  var ids=Array.from(selected);
+  var contacts=results.filter(function(c){return ids.indexOf(c.id)>=0});
+  document.getElementById('msub').textContent=ids.length+' contacts - pulls current job, email, phone, skills';
+  document.getElementById('mcost').textContent='$'+(ids.length*0.01).toFixed(2);
+  document.getElementById('mcl').innerHTML=contacts.map(function(c){
+    return '<div class="mrow"><div class="mrn">'+(c.full_name||'-')+'</div><div class="mrt">'+(c.job_title||'')+'</div><div class="mre '+(c.has_email?'ye':'ne')+'">'+(c.has_email?'has email':'no email')+'</div></div>'
+  }).join('');
+  var idstr=ids.join(',');
+  document.getElementById('mcmd').textContent='python proxycurl_enrich.py --ids "'+idstr+'" --dry-run\n\n# Remove --dry-run to enrich for real:\npython proxycurl_enrich.py --ids "'+idstr+'"';
+  document.getElementById('mbg').classList.add('on');
+  document.getElementById('cok').classList.remove('on');
+}
+function closeModal(){document.getElementById('mbg').classList.remove('on')}
+function copyCmd(){navigator.clipboard.writeText(document.getElementById('mcmd').textContent).then(function(){var ok=document.getElementById('cok');ok.classList.add('on');setTimeout(function(){ok.classList.remove('on')},2000)})}
+
+// quick filters
+function qf(btn){
+  document.querySelectorAll('.qc').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');clrFields();
+  var s=btn.dataset.seg;
+  if(s==='icp'){document.getElementById('f-hasemail').value='true';document.getElementById('f-title').value='founder'}
+  else if(s==='decision'){document.getElementById('f-title').value='founder'}
+  else if(s==='email'){document.getElementById('f-hasemail').value='true'}
+  else if(s==='india'){document.getElementById('f-loc').value='india'}
+  else if(s==='tech'){document.getElementById('f-industry').value='software'}
+  else if(s==='highconn'){document.getElementById('f-conn').value='500'}
+  search(1);
+}
+function clrFields(){
+  ['f-name','f-title','f-company','f-industry','f-loc','f-skill','f-email','f-exp'].forEach(function(id){document.getElementById(id).value=''});
+  ['f-size','f-hasemail','f-gender','f-conn'].forEach(function(id){document.getElementById(id).value=''});
+}
+function clearAll(){
+  clrFields();
+  document.querySelectorAll('.qc').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('rg').innerHTML='<div class="empty"><div class="eico">[ ]</div>Search your contacts above</div>';
+  document.getElementById('rh').style.display='none';
+  document.getElementById('rc').textContent='';
+  document.getElementById('pag').innerHTML='';
+  document.getElementById('btn-exp').style.display='none';
+  clearSel();
+}
+
+function exportCSV(){
+  if(!results.length)return;
+  var h=['full_name','job_title','email','mobile','industry','location_city','location_country','linkedin_url','years_experience','company','company_size'];
+  var rows=results.map(function(c){
+    return[c.full_name||'',c.job_title||'',c.email||'',c.mobile||'',c.industry||'',c.location_city||'',c.location_country||'',c.linkedin_url?'https://'+c.linkedin_url:'',c.years_experience||'',c.company?c.company.name:'',c.company?c.company.size_range:''].map(function(x){return'"'+String(x).replace(/"/g,'""')+'"'}).join(',')
+  });
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([[h.join(',')].concat(rows).join('\n')],{type:'text/csv'}));
+  a.download='warmreach_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+function showToast(msg,cls){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(cls?' '+cls:'');
+  clearTimeout(t._tm);
+  t._tm=setTimeout(function(){t.classList.add('hide')},2500);
+}
+function showErr(msg){var b=document.getElementById('err-box');b.textContent=msg;b.style.display='block'}
+function hideErr(){document.getElementById('err-box').style.display='none'}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape')closeEp();
+  if(e.key==='Enter'&&CFG.url&&document.activeElement.tagName!=='TEXTAREA'&&document.activeElement.tagName!=='INPUT')search(1);
+});
+window.addEventListener('load',function(){
+  var url=localStorage.getItem('wr_url');
+  var key=localStorage.getItem('wr_key');
+  if(url&&key){
+    document.getElementById('sb-url').value=url;
+    document.getElementById('sb-key').value=key;
+    connect();
+  }
+});
+</script>
+</body>
+</html>

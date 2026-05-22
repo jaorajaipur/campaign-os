@@ -1,0 +1,7 @@
+{
+  "patterns": [
+    "When a Render service is misconfigured (e.g., Node runtime for Python), a package.json with a 'postinstall' script running 'pip install' can bridge the gap if the runtime cannot be easily changed.",
+    "Always check Render logs for ModuleNotFoundError to identify missing dependency installation steps.",
+    "Consolidate multiple repositories into the current working directory to ensure all relevant files are version controlled."
+  ]
+}

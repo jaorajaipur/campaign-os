@@ -1,0 +1,11 @@
+{
+  "name": "jainandlinkedin",
+  "version": "1.0.0",
+  "description": "Python application running in a Node environment on Render",
+  "main": "jain_engine_v2.py",
+  "scripts": {
+    "postinstall": "pip install -r requirements.txt"
+  },
+  "author": "",
+  "license": "ISC"
+}

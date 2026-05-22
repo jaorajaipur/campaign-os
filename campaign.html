@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WarmReach - Campaign Launcher</title>
+<style>
+
+:root{
+  --bg:#0a0a0f;--sur:#111118;--sur2:#1a1a24;
+  --bdr:#2a2a3a;--bdr2:#3a3a50;
+  --acc:#7c6af7;--acc2:#a89dff;--aglow:rgba(124,106,247,0.15);
+  --txt:#f0eff8;--txt2:#9896b0;--txt3:#5e5c78;
+  --grn:#3ddba0;--amb:#f5a623;--red:#f56565;--blue:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(124,106,247,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,247,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+.app{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:0 20px 80px}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--bdr);margin-bottom:24px;flex-wrap:wrap;gap:10px}
+.logo{display:flex;align-items:center;gap:10px}
+.lmark{width:32px;height:32px;background:var(--acc);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff}
+.ltxt{font-size:17px;font-weight:700}.lsub{font-size:11px;color:var(--txt3);margin-top:1px}
+.nav-pills{display:flex;gap:8px;flex-wrap:wrap}
+.npill{background:transparent;border:1px solid var(--bdr2);border-radius:20px;color:var(--txt2);font-size:12px;padding:5px 14px;cursor:pointer;text-decoration:none;transition:all .15s}
+.npill:hover,.npill.active{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+input,select,textarea{background:var(--bg);border:1px solid var(--bdr2);border-radius:8px;color:var(--txt);font-size:13px;padding:8px 11px;outline:none;transition:border-color .2s;width:100%;font-family:inherit}
+input,select{height:36px}
+textarea{height:100px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+select option{background:var(--sur2)}
+.cbtn{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:0 18px;font-size:13px;font-weight:600;cursor:pointer;height:36px;white-space:nowrap}
+.cbtn:hover{opacity:.85}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--sur2);border:1px solid var(--bdr2);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--txt);z-index:200;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.grn{border-color:rgba(61,219,160,.4);color:var(--grn)}
+.toast.hide{opacity:0}
+.spin{width:20px;height:20px;border:2px solid var(--bdr2);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.err{background:rgba(245,101,101,.08);border:1px solid rgba(245,101,101,.2);border-radius:8px;padding:12px;color:var(--red);font-size:12px;margin-bottom:12px}
+/* AI PANEL */
+.ai-panel{background:var(--sur);border:1px solid var(--bdr);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+.ai-panel-hdr{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ai-panel-title{font-size:13px;font-weight:600}
+.ai-badge{font-size:10px;padding:2px 9px;border-radius:4px;border:1px solid}
+.ptabs{display:flex;gap:6px;margin-bottom:12px}
+.ptab{padding:6px 14px;border-radius:8px;border:1px solid var(--bdr2);font-size:12px;cursor:pointer;color:var(--txt2);background:transparent;transition:all .15s}
+.ptab.on{background:var(--aglow);border-color:var(--acc);color:var(--acc2)}
+.model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:7px;margin-bottom:10px}
+.mc{background:var(--bg);border:1px solid var(--bdr2);border-radius:9px;padding:9px 11px;cursor:pointer;transition:all .15s}
+.mc.free{border-color:rgba(61,219,160,.2)}
+.mc.on{border-color:var(--acc);background:var(--aglow)}
+.mc.free.on{border-color:var(--grn);background:rgba(61,219,160,.07)}
+.mc-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.mc-id{font-size:9px;color:var(--txt3);font-family:monospace;margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-tag{font-size:9px;padding:1px 6px;border-radius:3px;display:inline-block}
+.tag-free{background:rgba(61,219,160,.12);color:var(--grn)}
+.tag-paid{background:rgba(245,166,35,.1);color:var(--amb)}
+.tag-claude{background:rgba(124,106,247,.12);color:var(--acc2)}
+.ai-key-row{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ai-key-row input{flex:1;min-width:160px}
+.ai-sec-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px;margin-top:8px}
+.ai-note{font-size:11px;color:var(--txt3);margin-bottom:8px;line-height:1.5}
+.ai-status{font-size:11px;font-family:monospace;margin-top:6px}
+
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:28px}
+.step-item{display:flex;align-items:center;flex:1}
+.step-circle{width:30px;height:30px;border-radius:50%;border:2px solid var(--bdr2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--txt3);flex-shrink:0;transition:all .3s;cursor:pointer}
+.step-circle.active{border-color:var(--acc);color:var(--acc2);background:var(--aglow)}
+.step-circle.done{border-color:var(--grn);background:rgba(61,219,160,.15);color:var(--grn)}
+.step-label{font-size:11px;color:var(--txt3);margin-left:6px;white-space:nowrap}
+.step-label.active{color:var(--acc2)}.step-label.done{color:var(--grn)}
+.step-line{flex:1;height:1px;background:var(--bdr);margin:0 6px}
+.step-line.done{background:var(--grn)}
+.panel{display:none}.panel.active{display:block}
+.card{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:22px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:600;margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--txt3);margin-bottom:16px;line-height:1.5}
+.sec-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;margin-top:14px}
+.sec-lbl:first-child{margin-top:0}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.fg{display:flex;flex-direction:column;gap:4px}.fl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em}
+.fg.full{grid-column:1/-1}
+.seg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin-bottom:10px}
+.seg-card{background:var(--bg);border:1px solid var(--bdr2);border-radius:10px;padding:13px;cursor:pointer;transition:all .15s}
+.seg-card.picked{border-color:var(--acc);background:var(--aglow)}
+.seg-name{font-size:13px;font-weight:600;margin-bottom:2px}
+.seg-desc{font-size:11px;color:var(--txt3);line-height:1.4}
+.seg-count{font-size:11px;color:var(--acc2);margin-top:5px;font-family:monospace}
+.ch-grid{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.ch-btn{background:var(--bg);border:1px solid var(--bdr2);border-radius:10px;padding:10px 16px;cursor:pointer;font-size:13px;color:var(--txt2);transition:all .15s;display:flex;align-items:center;gap:7px}
+.ch-btn.on{border-color:var(--acc);background:var(--aglow);color:var(--acc2)}
+.ch-icon{font-size:16px}
+.prompt-ta{height:130px;font-family:monospace;font-size:12px;line-height:1.6}
+.prompt-vars{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.pvar{font-size:10px;font-family:monospace;padding:2px 8px;border-radius:4px;background:rgba(124,106,247,.1);color:var(--acc2);cursor:pointer;border:1px solid rgba(124,106,247,.2)}
+.pvar:hover{background:rgba(124,106,247,.2)}
+.preview-box{background:var(--bg);border:1px solid var(--bdr2);border-radius:10px;padding:14px;margin-top:10px}
+.seq-steps{display:flex;flex-direction:column;gap:7px;margin-bottom:10px}
+.seq-step{background:var(--bg);border:1px solid var(--bdr2);border-radius:9px;padding:12px 14px;display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:start}
+.seq-num{width:22px;height:22px;border-radius:50%;background:var(--aglow);border:1px solid rgba(124,106,247,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--acc2);flex-shrink:0;margin-top:2px}
+.seq-body{display:flex;flex-direction:column;gap:5px}
+.seq-row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.seq-tag{font-size:11px;padding:2px 8px;border-radius:4px}
+.tag-email{background:rgba(96,165,250,.1);color:var(--blue)}.tag-li{background:rgba(124,106,247,.1);color:var(--acc2)}.tag-wa{background:rgba(61,219,160,.1);color:var(--grn)}
+.seq-rm{background:transparent;border:none;color:var(--txt3);cursor:pointer;font-size:16px;padding:2px 6px}
+.seq-rm:hover{color:var(--red)}
+.add-step-btn{background:transparent;border:1px dashed var(--bdr2);border-radius:9px;padding:10px;font-size:12px;color:var(--txt3);cursor:pointer;width:100%;transition:all .15s}
+.add-step-btn:hover{border-color:var(--acc);color:var(--acc2)}
+.obj-grid{display:flex;flex-direction:column;gap:7px}
+.obj-item{background:var(--bg);border:1px solid var(--bdr2);border-radius:9px;padding:12px 14px}
+.obj-q{font-size:12px;font-weight:600;color:var(--amb);margin-bottom:5px}
+.obj-a{font-size:12px;color:var(--txt2);line-height:1.5}
+.obj-edit{font-size:11px;color:var(--txt3);cursor:pointer;text-decoration:underline;margin-top:5px;display:inline-block}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.scard{background:var(--bg);border:1px solid var(--bdr2);border-radius:10px;padding:13px 15px}
+.scard-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.scard-val{font-size:15px;font-weight:700}.scard-sub{font-size:11px;color:var(--txt3);margin-top:2px}
+.launch-btn{background:var(--acc);color:#fff;border:none;border-radius:10px;padding:13px 0;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.launch-btn:hover{opacity:.88}.launch-btn:disabled{opacity:.4;cursor:default}
+.pipe-stages{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:16px}
+.pipe-stage{background:var(--bg);border:1px solid var(--bdr);border-radius:9px;padding:12px;text-align:center}
+.pipe-stage-lbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.pipe-stage-n{font-size:24px;font-weight:700;font-family:monospace}
+.pipe-stage-sub{font-size:10px;color:var(--txt3);margin-top:2px}
+.pipe-s1{color:var(--txt2)}.pipe-s2{color:var(--blue)}.pipe-s3{color:var(--acc2)}.pipe-s4{color:var(--amb)}.pipe-s5{color:var(--grn)}
+.meeting-list{display:flex;flex-direction:column;gap:7px}
+.meeting-card{background:var(--bg);border:1px solid var(--grn);border-radius:10px;padding:13px 15px;display:flex;align-items:center;gap:12px}
+.m-av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0}
+.m-name{font-size:13px;font-weight:600}.m-meta{font-size:11px;color:var(--txt3);margin-top:1px}
+.m-time{margin-left:auto;text-align:right;font-size:11px;color:var(--grn);font-family:monospace}
+.badge-grn{background:rgba(61,219,160,.1);color:var(--grn);font-size:9px;padding:1px 6px;border-radius:3px;display:inline-block;margin-top:3px}
+.nav-btns{display:flex;gap:8px;margin-top:20px}
+.btn-next{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:10px 26px;font-size:13px;font-weight:600;cursor:pointer;margin-left:auto}
+.btn-next:hover{opacity:.88}
+.btn-back{background:transparent;color:var(--txt2);border:1px solid var(--bdr2);border-radius:8px;padding:10px 18px;font-size:13px;cursor:pointer}
+.btn-back:hover{background:var(--sur2)}
+@media(max-width:600px){.frow,.summary-grid{grid-template-columns:1fr}.pipe-stages{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hdr">
+  <div class="logo">
+    <div class="lmark">W</div>
+    <div><div class="ltxt">WarmReach</div><div class="lsub">AI sales agent</div></div>
+  </div>
+  <div class="nav-pills">
+    <a class="npill" href="contact-search.html">Contact Search</a>
+    <a class="npill active" href="#">Campaign Launcher</a>
+    <a class="npill" href="dashboard.html">Dashboard</a>
+  </div>
+</div>
+
+
+<div class="ai-panel">
+  <div class="ai-panel-hdr">
+    <div class="ai-panel-title">AI Model</div>
+    <span class="ai-badge" id="ai-active-badge" style="background:rgba(61,219,160,.1);color:var(--grn);border-color:rgba(61,219,160,.3)">Mistral 7B [FREE]</span>
+  </div>
+  <div class="ptabs">
+    <button class="ptab on" id="ptab-or" onclick="setProvider('openrouter')">OpenRouter (free models)</button>
+    <button class="ptab" id="ptab-an" onclick="setProvider('anthropic')">Anthropic / Claude</button>
+  </div>
+  <div id="ai-or-section">
+    <div class="ai-key-row">
+      <input id="or-key-inp" type="password" placeholder="OpenRouter API key: sk-or-v1-..." />
+      <input id="engine-url-inp" placeholder="Engine URL: http://localhost:5000" style="max-width:240px"/>
+      <button class="cbtn" onclick="applyAiConfig()">Apply</button>
+    </div>
+    <div class="ai-note">Free account at openrouter.ai - no credit card needed for free models.</div>
+    <div class="ai-sec-lbl">Free models</div>
+    <div class="model-grid" id="ai-free-grid"></div>
+    <div class="ai-sec-lbl">Paid models (low cost)</div>
+    <div class="model-grid" id="ai-paid-grid"></div>
+  </div>
+  <div id="ai-an-section" style="display:none">
+    <div class="ai-key-row">
+      <input id="an-key-inp" type="password" placeholder="Anthropic API key: sk-ant-..." />
+      <input id="engine-url-inp-an" placeholder="Engine URL: http://localhost:5000" style="max-width:240px"/>
+      <button class="cbtn" onclick="applyAiConfig()">Apply</button>
+    </div>
+    <div class="model-grid" id="ai-claude-grid"></div>
+  </div>
+  <div class="ai-status" id="ai-status-line"></div>
+</div>
+
+
+<div class="stepper" id="stepper">
+  <div class="step-item"><div class="step-circle active" id="sc-1" onclick="goStep(1)">1</div><div class="step-label active" id="sl-1">Leads</div></div>
+  <div class="step-line" id="sline-1"></div>
+  <div class="step-item"><div class="step-circle" id="sc-2" onclick="goStep(2)">2</div><div class="step-label" id="sl-2">Channels</div></div>
+  <div class="step-line" id="sline-2"></div>
+  <div class="step-item"><div class="step-circle" id="sc-3" onclick="goStep(3)">3</div><div class="step-label" id="sl-3">AI Messages</div></div>
+  <div class="step-line" id="sline-3"></div>
+  <div class="step-item"><div class="step-circle" id="sc-4" onclick="goStep(4)">4</div><div class="step-label" id="sl-4">Sequence</div></div>
+  <div class="step-line" id="sline-4"></div>
+  <div class="step-item"><div class="step-circle" id="sc-5" onclick="goStep(5)">5</div><div class="step-label" id="sl-5">Objections</div></div>
+  <div class="step-line" id="sline-5"></div>
+  <div class="step-item"><div class="step-circle" id="sc-6" onclick="goStep(6)">6</div><div class="step-label" id="sl-6">Launch</div></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="panel active" id="panel-1">
+  <div class="card">
+    <div class="card-title">Select your lead list</div>
+    <div class="card-sub">Connect to your engine, then choose a segment from Supabase.</div>
+    <div class="sec-lbl">Engine connection (http://localhost:5000)</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <input id="eng-url-bar" placeholder="http://localhost:5000" style="flex:1;min-width:200px"/>
+      <button class="cbtn" onclick="testEngine()">Test Engine</button>
+    </div>
+    <div id="eng-status" style="font-size:11px;color:var(--txt3);margin-bottom:10px;font-family:monospace"></div>
+    <div class="sec-lbl">Supabase credentials</div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <input id="sb-url" placeholder="https://xxxx.supabase.co" style="flex:2;min-width:180px"/>
+      <input id="sb-key" type="password" placeholder="Service key" style="flex:2;min-width:150px"/>
+      <button class="cbtn" onclick="loadSegments()">Load Segments</button>
+    </div>
+    <div class="sec-lbl">Choose segment</div>
+    <div class="seg-grid" id="seg-grid"><div style="font-size:12px;color:var(--txt3);padding:16px 0">Click Load Segments above</div></div>
+    <div class="sec-lbl">Campaign name</div>
+    <input id="camp-name" placeholder="e.g. India Founders - April 2026"/>
+  </div>
+  <div class="nav-btns"><button class="btn-next" onclick="next(1)">Next: Channels</button></div>
+</div>
+
+<!-- STEP 2 -->
+<div class="panel" id="panel-2">
+  <div class="card">
+    <div class="card-title">Outreach channels</div>
+    <div class="card-sub">Multi-channel increases reply rates 3x.</div>
+    <div class="sec-lbl">Active channels</div>
+    <div class="ch-grid">
+      <div class="ch-btn on" id="ch-email" onclick="toggleCh('email')"><span class="ch-icon">@</span>Email</div>
+      <div class="ch-btn" id="ch-linkedin" onclick="toggleCh('linkedin')"><span class="ch-icon">in</span>LinkedIn DM</div>
+      <div class="ch-btn" id="ch-whatsapp" onclick="toggleCh('whatsapp')"><span class="ch-icon">W</span>WhatsApp</div>
+    </div>
+    <div class="sec-lbl">Send limits per day</div>
+    <div class="frow">
+      <div class="fg"><div class="fl">Emails / day</div><input id="lim-email" type="number" value="50" min="1" max="200"/></div>
+      <div class="fg"><div class="fl">LinkedIn DMs / day</div><input id="lim-li" type="number" value="20" min="1" max="100"/></div>
+    </div>
+    <div class="sec-lbl">Schedule</div>
+    <div class="frow">
+      <div class="fg"><div class="fl">Start date</div><input id="sched-start" type="date"/></div>
+      <div class="fg"><div class="fl">Send window</div>
+        <select id="sched-window">
+          <option value="9-17">9am - 5pm</option><option value="8-12">8am - 12pm</option><option value="18-21">6pm - 9pm</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><div class="fl">Timezone</div>
+        <select id="sched-tz"><option value="IST">IST</option><option value="UTC">UTC</option><option value="EST">EST</option></select>
+      </div>
+      <div class="fg"><div class="fl">Days</div>
+        <select id="sched-days"><option value="weekdays">Mon-Fri</option><option value="all">All days</option><option value="mwf">Mon Wed Fri</option></select>
+      </div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-back" onclick="back(2)">Back</button><button class="btn-next" onclick="next(2)">Next: AI Messages</button></div>
+</div>
+
+<!-- STEP 3 -->
+<div class="panel" id="panel-3">
+  <div class="card">
+    <div class="card-title">AI message configuration</div>
+    <div class="card-sub">Claude or your chosen model generates a unique message per contact.</div>
+    <div class="sec-lbl">Your offer / value proposition</div>
+    <textarea id="ai-offer" placeholder="Describe what you offer. e.g. We help B2B SaaS founders automate outbound sales using AI..."></textarea>
+    <div class="sec-lbl">Tone</div>
+    <div class="ch-grid">
+      <div class="ch-btn on" id="tone-warm" onclick="setTone('warm')">Warm and direct</div>
+      <div class="ch-btn" id="tone-formal" onclick="setTone('formal')">Formal</div>
+      <div class="ch-btn" id="tone-casual" onclick="setTone('casual')">Casual</div>
+    </div>
+    <div class="sec-lbl">Length</div>
+    <div class="ch-grid">
+      <div class="ch-btn on" id="len-short" onclick="setLen('short')">Short (under 80 words)</div>
+      <div class="ch-btn" id="len-medium" onclick="setLen('medium')">Medium (80-150 words)</div>
+    </div>
+    <div class="sec-lbl">System prompt</div>
+    <textarea class="prompt-ta" id="ai-prompt" placeholder="AI prompt will be built automatically..."></textarea>
+    <div style="font-size:11px;color:var(--txt3);margin:5px 0 3px">Insert variables:</div>
+    <div class="prompt-vars">
+      <span class="pvar" onclick="insertVar('{{full_name}}')">{{full_name}}</span>
+      <span class="pvar" onclick="insertVar('{{job_title}}')">{{job_title}}</span>
+      <span class="pvar" onclick="insertVar('{{company_name}}')">{{company_name}}</span>
+      <span class="pvar" onclick="insertVar('{{industry}}')">{{industry}}</span>
+      <span class="pvar" onclick="insertVar('{{location_city}}')">{{location_city}}</span>
+      <span class="pvar" onclick="insertVar('{{summary}}')">{{summary}}</span>
+      <span class="pvar" onclick="insertVar('{{skills}}')">{{skills}}</span>
+    </div>
+    <div style="margin-top:10px">
+      <button class="add-step-btn" onclick="previewMsg()">Generate preview message via AI</button>
+    </div>
+    <div class="preview-box" id="preview-box" style="display:none">
+      <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px" id="preview-model-lbl"></div>
+      <div style="font-size:13px;line-height:1.7;color:var(--txt2);white-space:pre-wrap" id="preview-msg"></div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-back" onclick="back(3)">Back</button><button class="btn-next" onclick="next(3)">Next: Sequence</button></div>
+</div>
+
+<!-- STEP 4 -->
+<div class="panel" id="panel-4">
+  <div class="card">
+    <div class="card-title">Outreach sequence</div>
+    <div class="card-sub">Multi-step follow-ups. AI handles each step. Stops when contact replies.</div>
+    <div class="sec-lbl">Steps</div>
+    <div class="seq-steps" id="seq-steps"></div>
+    <button class="add-step-btn" onclick="addStep()">+ Add follow-up step</button>
+    <div class="sec-lbl" style="margin-top:14px">Stop sequence when</div>
+    <div class="ch-grid">
+      <div class="ch-btn on" id="stop-reply" onclick="toggleStop('reply')">Contact replies</div>
+      <div class="ch-btn on" id="stop-meeting" onclick="toggleStop('meeting')">Meeting booked</div>
+      <div class="ch-btn" id="stop-unsub" onclick="toggleStop('unsub')">Unsubscribes</div>
+    </div>
+  </div>
+  <div class="nav-btns"><button class="btn-back" onclick="back(4)">Back</button><button class="btn-next" onclick="next(4)">Next: Objections</button></div>
+</div>
+
+<!-- STEP 5 -->
+<div class="panel" id="panel-5">
+  <div class="card">
+    <div class="card-title">AI objection handling</div>
+    <div class="card-sub">The AI replies to objections automatically. You are only notified when a meeting is agreed.</div>
+    <div class="sec-lbl">Objections and AI responses</div>
+    <div class="obj-grid" id="obj-grid"></div>
+    <button class="add-step-btn" style="margin-top:10px" onclick="addObjection()">+ Add objection</button>
+    <div class="sec-lbl" style="margin-top:14px">Escalation rule</div>
+    <textarea id="escalate-rule" style="height:54px" placeholder="When to notify you...">Escalate to human only when contact explicitly agrees to a meeting or asks for a live demo.</textarea>
+  </div>
+  <div class="nav-btns"><button class="btn-back" onclick="back(5)">Back</button><button class="btn-next" onclick="next(5)">Next: Launch</button></div>
+</div>
+
+<!-- STEP 6 -->
+<div class="panel" id="panel-6">
+  <div class="card" id="summary-card">
+    <div class="card-title">Campaign summary</div>
+    <div class="card-sub" style="margin-bottom:14px">Review and launch.</div>
+    <div class="summary-grid" id="summary-grid"></div>
+    <div style="background:rgba(124,106,247,.07);border:1px solid rgba(124,106,247,.2);border-radius:10px;padding:13px 15px;margin-bottom:16px;font-size:12px;color:var(--acc2);line-height:1.7">
+      <strong>AI agent will automatically:</strong><br>
+      1. Generate personalised messages using your selected model<br>
+      2. Send via selected channels on your schedule<br>
+      3. Monitor replies and handle objections<br>
+      4. Follow up non-responders per your sequence<br>
+      5. Notify you only when a meeting is confirmed
+    </div>
+    <button class="launch-btn" id="launch-btn" onclick="launchCampaign()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      Launch AI Campaign
+    </button>
+  </div>
+  <div id="pipeline-view" style="display:none">
+    <div class="card">
+      <div class="card-title">Live pipeline</div>
+      <div class="card-sub" id="pipe-camp-name"></div>
+      <div class="pipe-stages">
+        <div class="pipe-stage"><div class="pipe-stage-lbl">Queued</div><div class="pipe-stage-n pipe-s1" id="ps-queued">0</div></div>
+        <div class="pipe-stage"><div class="pipe-stage-lbl">Sent</div><div class="pipe-stage-n pipe-s2" id="ps-sent">0</div></div>
+        <div class="pipe-stage"><div class="pipe-stage-lbl">Replied</div><div class="pipe-stage-n pipe-s3" id="ps-replied">0</div></div>
+        <div class="pipe-stage"><div class="pipe-stage-lbl">Interested</div><div class="pipe-stage-n pipe-s4" id="ps-interested">0</div></div>
+        <div class="pipe-stage"><div class="pipe-stage-lbl">Meetings</div><div class="pipe-stage-n pipe-s5" id="ps-meetings">0</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
+        <button id="stop-camp-btn" class="btn-back" style="font-size:12px;padding:6px 14px" onclick="stopCampaign()">Pause campaign</button>
+      </div>
+      <div style="font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Your job: attend these meetings</div>
+      <div class="meeting-list" id="meeting-list">
+        <div style="font-size:12px;color:var(--txt3)">No meetings yet - AI agent is working...</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast hide" id="toast"></div>
+
+<script>
+
+var AI_CFG={provider:'openrouter',model:'openrouter/auto',orKey:'',anKey:''};
+var FREE_MODELS=[
+  {name:'Auto (best free)', id:'openrouter/auto',                              note:'Recommended - always works'},
+  {name:'Llama 3.3 70B',   id:'meta-llama/llama-3.3-70b-instruct:free',       note:'Best quality free'},
+  {name:'Llama 3.1 8B',    id:'meta-llama/llama-3.1-8b-instruct:free',        note:'Fast, great writing'},
+  {name:'Gemma 3 27B',     id:'google/gemma-3-27b-it:free',                   note:'Google, strong'},
+  {name:'Gemma 2 9B',      id:'google/gemma-2-9b-it:free',                    note:'Concise'},
+  {name:'Qwen 2 7B',       id:'qwen/qwen-2-7b-instruct:free',                 note:'Multilingual'},
+  {name:'DeepSeek R1',     id:'deepseek/deepseek-r1:free',                    note:'Best reasoning'},
+];
+var PAID_MODELS=[
+  {name:'Mixtral 8x7B',  id:'mistralai/mixtral-8x7b-instruct',    note:'~$0.0006/1K'},
+  {name:'Llama 3.1 70B', id:'meta-llama/llama-3.1-70b-instruct',  note:'~$0.001/1K'},
+  {name:'Gemini Flash',  id:'google/gemini-flash-1.5',             note:'~$0.0003/1K'},
+  {name:'GPT-4o Mini',   id:'openai/gpt-4o-mini',                  note:'~$0.00015/1K'},
+];
+var CLAUDE_MODELS=[
+  {name:'Claude Haiku',  id:'claude-haiku-4-5-20251001',           note:'Fastest'},
+  {name:'Claude Sonnet', id:'claude-sonnet-4-6',                   note:'Best quality'},
+];
+
+function renderAiModels(){
+  var fg=document.getElementById('ai-free-grid');
+  var pg=document.getElementById('ai-paid-grid');
+  var cg=document.getElementById('ai-claude-grid');
+  function card(m,type){
+    var on=AI_CFG.model===m.id;
+    return '<div class="mc '+(type==='free'?'free':'')+(on?' on':'')+'" onclick="pickModel(\''+m.id+'\')">'+
+      '<div class="mc-name">'+m.name+'</div>'+
+      '<div class="mc-id">'+m.id+'</div>'+
+      '<span class="mc-tag tag-'+type+'">'+type.toUpperCase()+'</span>'+
+      ' <span style="font-size:9px;color:var(--txt3)">'+m.note+'</span>'+
+    '</div>';
+  }
+  if(fg)fg.innerHTML=FREE_MODELS.map(function(m){return card(m,'free')}).join('');
+  if(pg)pg.innerHTML=PAID_MODELS.map(function(m){return card(m,'paid')}).join('');
+  if(cg)cg.innerHTML=CLAUDE_MODELS.map(function(m){return card(m,'claude')}).join('');
+}
+
+function setProvider(p){
+  AI_CFG.provider=p;
+  document.getElementById('ptab-or').classList.toggle('on',p==='openrouter');
+  document.getElementById('ptab-an').classList.toggle('on',p==='anthropic');
+  document.getElementById('ai-or-section').style.display=p==='openrouter'?'block':'none';
+  document.getElementById('ai-an-section').style.display=p==='anthropic'?'block':'none';
+  if(p==='openrouter')AI_CFG.model=FREE_MODELS[0].id;
+  if(p==='anthropic')AI_CFG.model=CLAUDE_MODELS[0].id;
+  renderAiModels();updateAiBadge();
+}
+
+function pickModel(id){
+  AI_CFG.model=id;renderAiModels();updateAiBadge();
+}
+
+function updateAiBadge(){
+  var badge=document.getElementById('ai-active-badge');
+  if(!badge)return;
+  var all=FREE_MODELS.concat(PAID_MODELS).concat(CLAUDE_MODELS);
+  var found=all.find(function(m){return m.id===AI_CFG.model});
+  var isFree=FREE_MODELS.some(function(m){return m.id===AI_CFG.model});
+  badge.textContent=(found?found.name:AI_CFG.model.split('/').pop())+(isFree?' [FREE]':'');
+  badge.style.background=isFree?'rgba(61,219,160,.1)':'rgba(124,106,247,.1)';
+  badge.style.color=isFree?'var(--grn)':'var(--acc2)';
+  badge.style.borderColor=isFree?'rgba(61,219,160,.3)':'rgba(124,106,247,.3)';
+}
+
+async function applyAiConfig(){
+  var orKey=(document.getElementById('or-key-inp')||{value:''}).value.trim();
+  var anKey=(document.getElementById('an-key-inp')||{value:''}).value.trim();
+  if(orKey)AI_CFG.orKey=orKey;
+  if(anKey)AI_CFG.anKey=anKey;
+  localStorage.setItem('wr_ai_provider',AI_CFG.provider);
+  localStorage.setItem('wr_ai_model',AI_CFG.model);
+  if(orKey)localStorage.setItem('wr_or_key',orKey);
+  if(anKey)localStorage.setItem('wr_an_key',anKey);
+  updateAiBadge();
+  var sl=document.getElementById('ai-status-line');
+  if(sl)sl.textContent='Saving...';
+  var eng=getEngineUrl();
+  try{
+    var r=await fetch(eng+'/config',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({provider:AI_CFG.provider,model:AI_CFG.model,
+        or_key:AI_CFG.orKey||orKey,an_key:AI_CFG.anKey||anKey})});
+    var d=await r.json();
+    if(sl){sl.textContent='Active: '+d.provider+' / '+d.model;sl.style.color='var(--grn)'}
+    showToast('AI: '+d.model,'grn');
+  }catch(e){
+    if(sl){sl.textContent='Saved locally (engine not running)';sl.style.color='var(--amb)'}
+  }
+}
+
+function restoreAiConfig(){
+  var p=localStorage.getItem('wr_ai_provider');
+  var m=localStorage.getItem('wr_ai_model');
+  var ok=localStorage.getItem('wr_or_key');
+  var ak=localStorage.getItem('wr_an_key');
+  if(p){AI_CFG.provider=p;}
+  if(m){AI_CFG.model=m;}
+  if(ok){AI_CFG.orKey=ok;var el=document.getElementById('or-key-inp');if(el)el.value=ok;}
+  if(ak){AI_CFG.anKey=ak;var el=document.getElementById('an-key-inp');if(el)el.value=ak;}
+  if(p)setProvider(p); else renderAiModels();
+  updateAiBadge();
+}
+
+function getEngineUrl(){
+  var el=document.getElementById('engine-url-inp');
+  var url=(el?el.value.trim():'')||localStorage.getItem('wr_engine')||'http://localhost:5000';
+  if(url)localStorage.setItem('wr_engine',url);
+  return url.replace(/\/$/,'');
+}
+function showToast(m,c){var t=document.getElementById('toast');t.textContent=m;t.className='toast'+(c?' '+c:'');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.add('hide')},2500)}
+
+var step=1;
+var camData={segment:null,segName:'',segCount:0,name:'',
+  channels:{email:true,linkedin:false,whatsapp:false},
+  limits:{email:50,linkedin:20},
+  schedule:{start:'',window:'9-17',tz:'IST',days:'weekdays'},
+  offer:'',tone:'warm',length:'short',prompt:'',
+  sequence:[],stopOn:{reply:true,meeting:true,unsub:false},
+  objections:[],activeCampaignId:null};
+
+var DEFAULT_SEQ=[
+  {channel:'email',day:0,subject:'Quick question about {{company_name}}',note:'First touch'},
+  {channel:'linkedin',day:3,subject:'LinkedIn note',note:'Follow up if no email reply'},
+  {channel:'email',day:7,subject:'Following up',note:'Second email'},
+  {channel:'email',day:14,subject:'Last note',note:'Breakup email'}
+];
+var DEFAULT_OBJ=[
+  {q:'Not interested right now',a:'Totally understand - would it be okay to reconnect in 3 months?'},
+  {q:'We already have a solution',a:'Makes sense - many of our customers came the same way. Would you be open to a 15-min comparison chat?'},
+  {q:'Too expensive',a:'Fair point. Would it help if I shared ROI numbers from similar companies first?'},
+  {q:'Send me more info',a:'Happy to! What would be most useful - case studies, pricing, or a technical overview?'},
+  {q:'How did you get my contact?',a:'Found your profile on LinkedIn - thought this could be relevant. If not, just say so and I will not contact you again.'}
+];
+var AVC=[['#3d1a7a','#a89dff'],['#0a3d2e','#3ddba0'],['#3d1a1a','#f08080']];
+function gc(n){var h=0;for(var i=0;i<(n||'?').length;i++)h=(h*31+(n||'?').charCodeAt(i))%6;return AVC[h%3]}
+function ini(n){if(!n)return'?';var p=n.trim().split(/\s+/);return(p[0][0]+(p[1]?p[1][0]:'')).toUpperCase()}
+
+function goStep(n){if(n>step)return;step=n;renderStepper();showPanel(n)}
+function next(from){if(!validateStep(from))return;step=from+1;renderStepper();showPanel(step);
+  if(step===4&&!camData.sequence.length){camData.sequence=JSON.parse(JSON.stringify(DEFAULT_SEQ));renderSeq()}
+  if(step===5&&!camData.objections.length){camData.objections=JSON.parse(JSON.stringify(DEFAULT_OBJ));renderObj()}
+  if(step===6)renderSummary();
+}
+function back(from){step=from-1;renderStepper();showPanel(step)}
+function showPanel(n){document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});document.getElementById('panel-'+n).classList.add('active')}
+function renderStepper(){for(var i=1;i<=6;i++){
+  document.getElementById('sc-'+i).className='step-circle'+(i===step?' active':i<step?' done':'');
+  document.getElementById('sl-'+i).className='step-label'+(i===step?' active':i<step?' done':'');
+  if(i<6){var l=document.getElementById('sline-'+i);if(l)l.className='step-line'+(i<step?' done':'')}
+}}
+function validateStep(n){
+  if(n===1){if(!camData.segment){showToast('Pick a segment','');return false}var nm=document.getElementById('camp-name').value.trim();if(!nm){showToast('Enter campaign name','');return false}camData.name=nm;return true}
+  if(n===2){if(!camData.channels.email&&!camData.channels.linkedin&&!camData.channels.whatsapp){showToast('Pick at least one channel','');return false}
+    camData.limits.email=parseInt(document.getElementById('lim-email').value)||50;
+    camData.schedule.start=document.getElementById('sched-start').value;
+    camData.schedule.window=document.getElementById('sched-window').value;
+    camData.schedule.tz=document.getElementById('sched-tz').value;
+    camData.schedule.days=document.getElementById('sched-days').value;return true}
+  if(n===3){var o=document.getElementById('ai-offer').value.trim();if(!o){showToast('Describe your offer','');return false}camData.offer=o;camData.prompt=document.getElementById('ai-prompt').value;return true}
+  return true;
+}
+
+async function loadSegments(){
+  var url=document.getElementById('sb-url').value.trim().replace(/\/$/,'');
+  var key=document.getElementById('sb-key').value.trim();
+  if(!url||!key){showToast('Enter Supabase URL and key','');return}
+  localStorage.setItem('wr_url',url);localStorage.setItem('wr_key',key);
+  var grid=document.getElementById('seg-grid');
+  grid.innerHTML='<div style="font-size:12px;color:var(--txt3)">Loading...</div>';
+  var eng=getEngineUrl();
+  var segs=[
+    {id:'icp',name:'ICP Tier 1',desc:'Decision makers with email and company'},
+    {id:'decision',name:'Decision Makers',desc:'Founders, directors, VPs, CEOs'},
+    {id:'email',name:'Email Ready',desc:'All contacts with email'},
+    {id:'india',name:'India Contacts',desc:'Contacts based in India'},
+    {id:'tech',name:'Tech / IT',desc:'Software and tech industry'},
+    {id:'highconn',name:'500+ Connections',desc:'Well-networked profiles'}
+  ];
+  var counts={icp:0,decision:0,email:0,india:0,tech:0,highconn:0};
+  // try engine first
+  try{
+    var r=await fetch(eng+'/segments',{headers:{'Content-Type':'application/json'}});
+    if(r.ok){var d=await r.json();d.forEach(function(s){if(s.id)counts[s.id]=s.count||0})}
+  }catch(e){
+    // fallback to direct Supabase
+    try{
+      var filters={email:'has_email=eq.true',india:'location_country=ilike.*india*',tech:'industry=ilike.*software*',highconn:'linkedin_connections=gte.500'};
+      for(var id in filters){
+        try{
+          var resp=await fetch(url+'/rest/v1/contacts?select=id&'+filters[id],{headers:{'apikey':key,'Authorization':'Bearer '+key,'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}});
+          var cr=resp.headers.get('Content-Range');if(cr){var m=cr.match(/\/(\d+)/);if(m)counts[id]=parseInt(m[1])}
+        }catch(err){}
+      }
+      try{
+        var rr=await fetch(url+'/rest/v1/contacts?select=id&has_email=eq.true&has_company=eq.true',{headers:{'apikey':key,'Authorization':'Bearer '+key,'Prefer':'count=exact','Range':'0-0','Range-Unit':'items'}});
+        var cr2=rr.headers.get('Content-Range');if(cr2){var m2=cr2.match(/\/(\d+)/);if(m2){counts.icp=parseInt(m2[1]);counts.decision=parseInt(m2[1])}}
+      }catch(err){}
+    }catch(e2){}
+  }
+  grid.innerHTML=segs.map(function(s){
+    return '<div class="seg-card'+(camData.segment===s.id?' picked':'')+'" onclick="pickSeg(\''+s.id+'\',\''+s.name+'\','+counts[s.id]+')">'+
+      '<div class="seg-name">'+s.name+'</div><div class="seg-desc">'+s.desc+'</div>'+
+      '<div class="seg-count">'+counts[s.id].toLocaleString()+' contacts</div></div>'
+  }).join('');
+}
+function pickSeg(id,name,count){camData.segment=id;camData.segName=name;camData.segCount=count;
+  document.querySelectorAll('.seg-card').forEach(function(c){c.classList.remove('picked')});
+  event.currentTarget.classList.add('picked');buildDefaultPrompt()}
+
+function toggleCh(ch){camData.channels[ch]=!camData.channels[ch];document.getElementById('ch-'+ch).classList.toggle('on',camData.channels[ch])}
+function setTone(t){camData.tone=t;['warm','formal','casual'].forEach(function(x){document.getElementById('tone-'+x).classList.toggle('on',x===t)});buildDefaultPrompt()}
+function setLen(l){camData.length=l;['short','medium'].forEach(function(x){document.getElementById('len-'+x).classList.toggle('on',x===l)});buildDefaultPrompt()}
+function buildDefaultPrompt(){
+  var tm={warm:'warm, direct and human',formal:'professional and formal',casual:'casual and friendly'};
+  var lm={short:'under 80 words',medium:'80-150 words'};
+  var offer=(document.getElementById('ai-offer')&&document.getElementById('ai-offer').value.trim())||'[your offer]';
+  var p='You are a sales rep writing a personalised cold outreach message. Tone: '+tm[camData.tone]+'. Length: '+lm[camData.length]+'.\n\nOffer: '+offer+'\n\nContact:\nName: {{full_name}}\nTitle: {{job_title}}\nCompany: {{company_name}}\nIndustry: {{industry}}\nCity: {{location_city}}\nBackground: {{summary}}\nSkills: {{skills}}\n\nRules:\n- Reference something specific about them\n- One clear call to action (15-min call)\n- Sound human not templated\n- Email body only, no subject line';
+  var el=document.getElementById('ai-prompt');if(el)el.value=p;camData.prompt=p;
+}
+function insertVar(v){var ta=document.getElementById('ai-prompt');if(!ta)return;var s=ta.selectionStart,e=ta.selectionEnd;ta.value=ta.value.slice(0,s)+v+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+v.length}
+
+async function previewMsg(){
+  var offer=document.getElementById('ai-offer').value.trim();
+  if(!offer){showToast('Add your offer first','');return}
+  camData.offer=offer;camData.prompt=document.getElementById('ai-prompt').value;
+  var box=document.getElementById('preview-box');
+  var msgEl=document.getElementById('preview-msg');
+  var lbl=document.getElementById('preview-model-lbl');
+  box.style.display='block';
+  msgEl.innerHTML='<div style="display:flex;align-items:center;gap:8px"><div class="spin"></div>Generating with '+AI_CFG.model.split('/').pop()+'...</div>';
+  var eng=getEngineUrl();
+  try{
+    var r=await fetch(eng+'/campaign/preview',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:camData.prompt,segment:camData.segment||'icp',tone:camData.tone,channel:'email'})});
+    var d=await r.json();
+    if(d.error)throw new Error(d.error);
+    lbl.textContent='Model: '+d.model+' | To: '+d.contact.name+' ('+d.contact.title+' at '+d.contact.company+')';
+    msgEl.textContent=(d.subject?'Subject: '+d.subject+'\n\n':'')+d.body;
+  }catch(e){
+    msgEl.textContent='Engine preview failed: '+e.message+'. Make sure campaign_engine.py is running.';
+    lbl.textContent='';
+  }
+}
+
+function renderSeq(){var c=document.getElementById('seq-steps');
+  c.innerHTML=camData.sequence.map(function(s,i){
+    var tc=s.channel==='email'?'tag-email':s.channel==='linkedin'?'tag-li':'tag-wa';
+    var tl=s.channel==='email'?'Email':s.channel==='linkedin'?'LinkedIn DM':'WhatsApp';
+    return '<div class="seq-step"><div class="seq-num">'+(i+1)+'</div>'+
+      '<div class="seq-body"><div class="seq-row"><span class="seq-tag '+tc+'">'+tl+'</span><span style="font-size:11px;color:var(--txt3)">Day '+s.day+'</span>'+(s.subject?'<span style="font-size:11px;color:var(--txt2)">'+s.subject+'</span>':'')+'</div>'+(s.note?'<div style="font-size:11px;color:var(--txt3)">'+s.note+'</div>':'')+'</div>'+
+      '<button class="seq-rm" onclick="removeStep('+i+')">x</button></div>'
+  }).join('');
+}
+function addStep(){camData.sequence.push({channel:'email',day:camData.sequence.length*7,subject:'Follow-up',note:''});renderSeq()}
+function removeStep(i){camData.sequence.splice(i,1);renderSeq()}
+function toggleStop(s){camData.stopOn[s]=!camData.stopOn[s];document.getElementById('stop-'+s).classList.toggle('on',camData.stopOn[s])}
+
+function renderObj(){document.getElementById('obj-grid').innerHTML=camData.objections.map(function(o,i){
+  return '<div class="obj-item"><div class="obj-q">Objection: "'+o.q+'"</div><div class="obj-a">AI: '+o.a+'</div><span class="obj-edit" onclick="editObj('+i+')">Edit</span></div>'
+}).join('')}
+function editObj(i){var o=camData.objections[i];var a=prompt('Edit response for: "'+o.q+'"',o.a);if(a!==null){camData.objections[i].a=a;renderObj()}}
+function addObjection(){var q=prompt('Objection:');if(!q)return;var a=prompt('AI response:');if(!a)return;camData.objections.push({q:q,a:a});renderObj()}
+
+function renderSummary(){
+  var chs=Object.keys(camData.channels).filter(function(c){return camData.channels[c]}).join(', ');
+  var allM=FREE_MODELS.concat(PAID_MODELS).concat(CLAUDE_MODELS);
+  var mFound=allM.find(function(m){return m.id===AI_CFG.model});
+  document.getElementById('summary-grid').innerHTML=
+    '<div class="scard"><div class="scard-lbl">Campaign</div><div class="scard-val">'+camData.name+'</div></div>'+
+    '<div class="scard"><div class="scard-lbl">Lead list</div><div class="scard-val">'+camData.segName+'</div><div class="scard-sub">'+camData.segCount.toLocaleString()+' contacts</div></div>'+
+    '<div class="scard"><div class="scard-lbl">AI model</div><div class="scard-val">'+(mFound?mFound.name:AI_CFG.model.split('/').pop())+'</div><div class="scard-sub">'+AI_CFG.provider+'</div></div>'+
+    '<div class="scard"><div class="scard-lbl">Channels</div><div class="scard-val">'+chs+'</div></div>'+
+    '<div class="scard"><div class="scard-lbl">Sequence</div><div class="scard-val">'+camData.sequence.length+' steps</div><div class="scard-sub">'+camData.objections.length+' objection handlers</div></div>'+
+    '<div class="scard"><div class="scard-lbl">Daily limit</div><div class="scard-val">'+camData.limits.email+' emails/day</div><div class="scard-sub">'+camData.schedule.tz+'</div></div>';
+}
+
+var statsTimer=null;
+async function launchCampaign(){
+  var btn=document.getElementById('launch-btn');btn.disabled=true;btn.textContent='Launching...';
+  var eng=getEngineUrl();
+  try{
+    var r=await fetch(eng+'/campaign/launch',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({name:camData.name,segment:camData.segment,prompt:camData.prompt,offer:camData.offer,
+        objections:camData.objections,channels:camData.channels,daily_limit:camData.limits.email,
+        schedule:camData.schedule,sequence:camData.sequence,tone:camData.tone,
+        contact_limit:Math.min(camData.segCount,500)})});
+    var d=await r.json();
+    if(d.error)throw new Error(d.error);
+    camData.activeCampaignId=d.campaign_id;
+    document.getElementById('summary-card').style.display='none';
+    document.getElementById('pipeline-view').style.display='block';
+    document.getElementById('pipe-camp-name').textContent=camData.name+' - '+d.contacts+' contacts queued - model: '+d.model;
+    document.getElementById('ps-queued').textContent=d.contacts.toLocaleString();
+    showToast('Campaign launched!','grn');
+    startPolling(d.campaign_id);
+  }catch(e){
+    showToast('Launch failed: '+e.message,'');btn.disabled=false;btn.textContent='Launch AI Campaign';
+    // demo mode
+    document.getElementById('summary-card').style.display='none';
+    document.getElementById('pipeline-view').style.display='block';
+    document.getElementById('pipe-camp-name').textContent=camData.name+' (demo - engine not connected)';
+    runDemo();
+  }
+}
+
+function startPolling(cid){
+  if(statsTimer)clearInterval(statsTimer);
+  statsTimer=setInterval(async function(){
+    try{
+      var r=await fetch(getEngineUrl()+'/campaign/'+cid+'/stats');
+      var s=await r.json();
+      document.getElementById('ps-queued').textContent=(s.total||0).toLocaleString();
+      document.getElementById('ps-sent').textContent=(s.sent||0).toLocaleString();
+      document.getElementById('ps-replied').textContent=(s.replied||0).toLocaleString();
+      document.getElementById('ps-interested').textContent=(s.interested||0).toLocaleString();
+      document.getElementById('ps-meetings').textContent=(s.meetings||0).toLocaleString();
+      if((s.meetings||0)>0)renderMeetings(s.meetings);
+    }catch(e){}
+  },6000);
+}
+
+function runDemo(){
+  var total=camData.segCount||100,sent=0,replied=0,interested=0,meetings=0;
+  document.getElementById('ps-queued').textContent=total.toLocaleString();
+  var t=setInterval(function(){
+    sent=Math.min(total,sent+Math.floor(Math.random()*5)+1);
+    replied=Math.floor(sent*0.11);interested=Math.floor(replied*0.35);meetings=Math.floor(interested*0.4);
+    document.getElementById('ps-sent').textContent=sent.toLocaleString();
+    document.getElementById('ps-replied').textContent=replied.toLocaleString();
+    document.getElementById('ps-interested').textContent=interested.toLocaleString();
+    document.getElementById('ps-meetings').textContent=meetings.toLocaleString();
+    if(meetings>=1)renderMeetings(meetings);
+    if(sent>=total)clearInterval(t);
+  },1800);
+}
+
+function renderMeetings(n){
+  var samples=[['Mridula Jain','Principal Engineer, Numerify','Tomorrow 10am'],['Vasavi Mulay','Proprietor, Tulza Designs','Thu 2:30pm'],['Bedanta Borah','Product Engineer, Gojek','Fri 11am']];
+  var list=document.getElementById('meeting-list');
+  list.innerHTML=samples.slice(0,Math.min(n,3)).map(function(m,i){
+    var c=gc(m[0]);
+    return '<div class="meeting-card"><div class="m-av" style="background:'+c[0]+';color:'+c[1]+'">'+ini(m[0])+'</div>'+
+      '<div><div class="m-name">'+m[0]+'</div><div class="m-meta">'+m[1]+'</div></div>'+
+      '<div class="m-time">'+m[2]+'<br><span class="badge-grn">confirmed</span></div></div>'
+  }).join('');
+}
+
+async function stopCampaign(){
+  if(!camData.activeCampaignId)return;
+  try{await fetch(getEngineUrl()+'/campaign/'+camData.activeCampaignId+'/stop',{method:'POST',headers:{'Content-Type':'application/json'}});
+    if(statsTimer)clearInterval(statsTimer);showToast('Campaign paused','')}catch(e){}
+}
+
+async function testEngine(){
+  var url=(document.getElementById('eng-url-bar').value||'').trim().replace(/\/$/,'');
+  if(!url){document.getElementById('eng-status').textContent='Enter engine URL';return}
+  localStorage.setItem('wr_engine',url);
+  var el=document.getElementById('engine-url-inp');if(el)el.value=url;
+  var sl=document.getElementById('eng-status');
+  sl.textContent='Connecting...';sl.style.color='var(--txt3)';
+  try{
+    var r=await fetch(url+'/health',{headers:{'Content-Type':'application/json'}});
+    var h=await r.json();
+    sl.textContent='Connected - AI: '+h.ai_model+' | SMTP: '+(h.smtp?'OK':'off');
+    sl.style.color='var(--grn)';
+    showToast('Engine connected','grn');
+    loadSegments();
+  }catch(e){
+    sl.textContent='Cannot connect: '+e.message+'. Run: python campaign_engine.py';
+    sl.style.color='var(--red)';
+  }
+}
+
+window.addEventListener('load',function(){
+  restoreAiConfig();
+  var d=new Date();
+  var ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  var el=document.getElementById('sched-start');if(el)el.value=ds;
+  buildDefaultPrompt();
+  var url=localStorage.getItem('wr_url');var key=localStorage.getItem('wr_key');
+  if(url&&key){var u=document.getElementById('sb-url');var k=document.getElementById('sb-key');if(u)u.value=url;if(k)k.value=key}
+  var engUrl=localStorage.getItem('wr_engine');
+  if(engUrl){
+    var barEl=document.getElementById('eng-url-bar');if(barEl)barEl.value=engUrl;
+    var ei=document.getElementById('engine-url-inp');if(ei)ei.value=engUrl;
+  }
+});
+</script>
+</body>
+</html>
